@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu camino a la Independencia · 6° básico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F1E7;--card:#FFFDF8;--ink:#2A2118;--muted:#6B5E4E;--line:#E6DCC8;--navy:#24315E;--red:#B23A3A;--gold:#E0A526;
+ --good:#1F8A5B;--goodbg:#E4F4EA;--bad:#C2413F;--badbg:#FBE8E6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55;-webkit-tap-highlight-color:transparent;min-height:100vh}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.15}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit;font-size:inherit}
+.app{max-width:960px;margin:0 auto;padding:18px 20px 44px;min-height:100vh}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:12px 22px;border-radius:18px;font-weight:800;font-size:19px;background:var(--navy);color:#fff;box-shadow:0 4px 0 #141b38;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #141b38}
+.btn.y{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #a87a14}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.sm{min-height:48px;padding:8px 16px;font-size:16px;border-radius:14px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:22px;color:var(--navy)}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;display:inline-flex;gap:6px;align-items:center;font-size:16px}
+.iconbtn{min-width:52px;min-height:52px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:22px;display:grid;place-items:center;flex:none}
+.panel{background:var(--card);border-radius:24px;padding:24px;border:2px solid var(--line)}
+.muted{color:var(--muted)}
+.kicker{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+/* timeline progress */
+.tl{display:flex;align-items:center;margin:4px 0 18px}
+.tl .n{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:800;color:var(--muted)}
+.tl .d{width:22px;height:22px;border-radius:50%;background:var(--line);border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.tl .n.done .d{background:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.tl .n.now .d{background:var(--red);box-shadow:0 0 0 3px var(--red)}
+.tl .n.now{color:var(--red)}
+.tl .l{flex:1;height:4px;background:var(--line);margin:0 4px 18px}
+.tl .l.done{background:var(--gold)}
+/* chapter */
+.chap{border-radius:26px;overflow:hidden;border:2px solid var(--line);background:var(--card)}
+.chap .head{padding:22px 24px;color:#FFF8EA;display:flex;justify-content:space-between;gap:12px;align-items:flex-end}
+.chap .head h2{font-size:34px}
+.chap .head .yr{font-family:'Baloo 2',system-ui,sans-serif;font-size:46px;font-weight:800;opacity:.9;line-height:1}
+.chap .body{padding:22px 24px}
+.chap .body p{margin-bottom:12px;font-size:20px}
+.src{background:#F3EAD7;border:2px dashed #CDB98F;border-radius:16px;padding:14px 16px;margin:6px 0 14px;font-size:17px}
+.src b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.who{background:#EEF0F8;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:17px;display:flex;gap:12px}
+.who .e{font-size:30px}
+.q2{font-family:'Baloo 2',system-ui,sans-serif;font-size:27px;margin:6px 0 12px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{min-height:70px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px 18px;text-align:left;font-weight:700;font-size:19px;display:flex;align-items:center;gap:12px}
+.opt .e{font-size:28px;flex:none}
+.opt.sel{border-color:var(--navy);background:#EEF0F8}
+.opt.good{border-color:var(--good);background:var(--goodbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.shake{animation:shake .3s}
+.opt:disabled{cursor:default}
+.fb{border-radius:18px;padding:16px 18px;margin-top:14px;animation:fade .3s ease}
+.fb.good{background:var(--goodbg)}.fb.bad{background:var(--badbg)}.fb.info{background:#EEF0F8}
+.fb h3{font-size:22px;margin-bottom:4px}
+.fb.good h3{color:var(--good)}.fb.bad h3{color:var(--bad)}.fb.info h3{color:var(--navy)}
+.talk{background:#FFF0D2;border-radius:16px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:17px;margin:12px 0}
+.tag{display:inline-block;font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px;background:#EEF0F8;color:var(--navy);margin-bottom:8px}
+.order{display:flex;flex-direction:column;gap:10px}
+.slot{min-height:58px;border-radius:16px;border:3px dashed var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--muted)}
+.slot.filled{border-style:solid;border-color:var(--good);background:var(--goodbg);color:var(--ink)}
+.slot .num{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none;font-weight:800}
+.result{text-align:center}
+.medal{font-size:96px;line-height:1;animation:pop .5s ease}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:12px;height:16px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+.guide h3{font-size:22px;margin:18px 0 6px}.guide ul{padding-left:24px}.guide li{margin-bottom:6px}
+input.inp{width:100%;min-height:60px;border-radius:16px;border:3px solid var(--line);padding:0 16px;font-size:21px;font-family:inherit;font-weight:700;background:#fff}
+@media (max-width:600px){body{font-size:18px}.chap .head h2{font-size:28px}.chap .head .yr{font-size:34px}.tl .n span{display:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* =====================================================================
+   TU CAMINO A LA INDEPENDENCIA — historia de decisiones (6° básico)
+   OA 1 y OA 2 de Historia, Geografía y Cs. Sociales; habilidades a, b, e, g, i, l.
+   Las decisiones cambian la experiencia del personaje, NO los hechos históricos.
+   ===================================================================== */
+const YEARS=["1808","1810","1812","1814","1817","1818"];
+const CH=[
+{yr:"1808–1809",n:"Noticias de España",c:"#7A4A2A",e:"📜",oa:"OA 1 · OA l",
+ txt:["Santiago, 1809. Tienes doce años y trabajas como aprendiz de un encuadernador de libros, cerca de la Plaza de Armas. Chile es una colonia: lo gobiernan autoridades nombradas por el rey de España.",
+  "Un barco trae noticias que dejan a todos preocupados: en 1808, Napoleón Bonaparte invadió España y el rey Fernando VII quedó cautivo. ¿Quién gobierna ahora las colonias?",
+  "En la tienda escuchas a los <b>criollos</b>, hijos de españoles nacidos en América, quejarse de que los cargos más importantes son para los <b>peninsulares</b>, nacidos en España. Algunos han leído ideas de la Ilustración sobre la libertad y saben que Estados Unidos se independizó de Inglaterra en 1776."],
+ src:{t:"Lo que muestran los documentos",x:"Durante la Colonia, los principales cargos de gobierno los ocupaban en su mayoría personas nacidas en España, lo que molestaba a muchos criollos."},
+ dec:{q:"Dos clientes discuten en la tienda. ¿A quién te acercas a escuchar?",o:[
+  {e:"🧑‍🎓",t:"A don Ignacio, un abogado criollo",r:"Don Ignacio dice: «Si el rey está preso, los vecinos de Chile debemos formar nuestro propio gobierno hasta que vuelva». Así piensan muchos que luego serán llamados <b>patriotas</b>."},
+  {e:"🧔",t:"A don Ramón, un comerciante peninsular",r:"Don Ramón dice: «Debemos obedecer a las autoridades que gobiernan en nombre del rey desde España. Cambiar las cosas es peligroso». Así piensan muchos que luego serán llamados <b>realistas</b>."}],
+  after:"Durante la Independencia se enfrentaron dos <b>bandos</b>: los patriotas, que querían más autonomía y después la independencia, y los realistas, que defendían la autoridad del rey."},
+ ch:{type:"multi",tag:"Pensamiento crítico · Explicar múltiples causas (OA l)",q:"Un buen historiador sabe que los procesos tienen <u>varias</u> causas. Marca <b>todas</b> las causas de la Independencia de Chile.",
+  o:["La invasión de Napoleón a España y la prisión del rey Fernando VII","El descontento de los criollos porque los altos cargos eran para peninsulares","Las ideas de la Ilustración sobre libertad y soberanía del pueblo","El ejemplo de la independencia de Estados Unidos","La llegada de Pedro de Valdivia a Chile","La Guerra del Pacífico"],
+  a:[0,1,2,3],x:"Las cuatro primeras son causas de la Independencia. La llegada de Valdivia (1541) ocurrió casi tres siglos antes, y la Guerra del Pacífico (1879) fue después."}},
+
+{yr:"1810",n:"El cabildo abierto",c:"#2E5A88",e:"🏛️",oa:"OA 2 · OA b",
+ txt:["18 de septiembre de 1810. Hay mucho movimiento en Santiago: en el edificio del Consulado se reúne un <b>cabildo abierto</b>. Solo pueden entrar los vecinos importantes que fueron invitados.",
+  "Al terminar, se anuncia que se formó la <b>Primera Junta Nacional de Gobierno</b>, presidida por un anciano llamado Mateo de Toro y Zambrano. La Junta dice que gobernará <b>en nombre del rey Fernando VII</b> mientras él esté prisionero."],
+ src:{t:"Lo que muestran los documentos",x:"El acta del cabildo de 1810 registra la formación de una junta para gobernar mientras el rey estuviera cautivo. No declara la independencia."},
+ dec:{q:"Quieres saber qué está pasando adentro. ¿Qué haces?",o:[
+  {e:"🚪",t:"Intento entrar al cabildo",r:"Un guardia te detiene: «Solo entran los vecinos invitados». En 1810, la mayoría de la población no participaba en estas decisiones: ni los trabajadores, ni los jóvenes, ni las mujeres."},
+  {e:"👂",t:"Espero afuera y pregunto a quienes salen",r:"Un vecino te explica, entusiasmado, que ahora habrá un gobierno formado por personas de Chile, aunque todavía leal al rey. Escuchas gritos de «¡Junta queremos!»."}],
+  after:"La formación de la Primera Junta Nacional de Gobierno fue el primer paso del proceso, pero todavía no era la independencia."},
+ ch:{type:"one",tag:"Pensamiento temporal · Conceptos de tiempo (OA b)",q:"¿Chile declaró su independencia el 18 de septiembre de 1810?",
+  o:["Sí, ese día Chile se independizó de España","No: la Junta gobernaba en nombre del rey; la independencia se declaró en 1818","No, porque en 1810 Chile todavía no tenía gobernantes"],
+  a:1,x:"Es un error muy común. El 18 de septiembre celebramos la Primera Junta Nacional de Gobierno, que se formó en nombre del rey. La Declaración de la Independencia llegó ocho años después, en 1818."}},
+
+{yr:"1811–1812",n:"La imprenta",c:"#5B3F8C",e:"🖨️",oa:"OA 2 · OA e",
+ txt:["En 1811 se instala el <b>primer Congreso Nacional</b>. Ese mismo año, José Miguel Carrera toma el poder y apoya cambios más profundos.",
+  "Llega a Chile, en un barco desde Estados Unidos, la primera <b>imprenta</b>, junto con impresores norteamericanos. Como sabes de libros, te contratan como aprendiz.",
+  "El 13 de febrero de 1812 sale el primer número de la <b>Aurora de Chile</b>, el primer periódico del país, dirigido por fray Camilo Henríquez. Sus artículos difunden las ideas de la Ilustración y los derechos de los pueblos. En esos años se crean los primeros símbolos patrios; a Javiera Carrera se le atribuye haber cosido la primera bandera."],
+ src:{t:"Fuente de la época",x:"La Aurora de Chile (1812–1813) se conserva hasta hoy. Sus páginas permiten conocer las ideas que los patriotas querían difundir."},
+ dec:{q:"En la imprenta te ofrecen dos tareas. ¿Cuál eliges?",o:[
+  {e:"🔤",t:"Ordenar las letras para imprimir el periódico",r:"Letra por letra armas las palabras de un artículo sobre la libertad. Entiendes que la imprenta permite que miles de personas conozcan las mismas ideas al mismo tiempo."},
+  {e:"🗞️",t:"Repartir los ejemplares por la ciudad",r:"Algunos vecinos leen la Aurora en voz alta en la calle y la celebran. Otros, partidarios del rey, la miran con desconfianza. Las ideas también dividen a la sociedad."}],
+  after:"La prensa fue una herramienta clave para difundir las ideas patriotas."},
+ ch:{type:"one",tag:"Trabajo con fuentes · Fuentes primarias (OA e)",q:"Quieres saber qué pensaban los patriotas en 1812. ¿Cuál es una <b>fuente primaria</b> de esa época?",
+  o:["Un ejemplar de la Aurora de Chile de 1812","Un texto escolar escrito en 2024","Una película sobre la Independencia filmada en 2010","Un video de internet que resume el tema"],
+  a:0,x:"Una fuente primaria fue creada en la época que se estudia. La Aurora de Chile se escribió en 1812; las otras opciones son fuentes secundarias, hechas mucho después."}},
+
+{yr:"1814",n:"El desastre de Rancagua",c:"#8C2F2F",e:"⚔️",oa:"OA 2",
+ txt:["El virrey del Perú, fiel al rey, envía ejércitos para recuperar Chile. Los patriotas, además, están divididos entre los seguidores de Carrera y los de Bernardo O'Higgins.",
+  "El 1 y 2 de octubre de 1814, en la ciudad de <b>Rancagua</b>, las tropas patriotas dirigidas por O'Higgins resisten durante horas, pero son derrotadas. Muchas familias patriotas huyen cruzando la cordillera hacia <b>Mendoza</b>, en el actual territorio argentino.",
+  "Comienza la <b>Reconquista</b>: vuelve el gobierno del rey y varios patriotas son castigados o enviados prisioneros a la isla Juan Fernández."],
+ src:{t:"Lo que muestran los documentos",x:"Después de Rancagua, el gobierno realista restableció las instituciones coloniales y persiguió a quienes habían apoyado a las juntas patriotas."},
+ dec:{q:"Tu familia debe decidir qué hacer. Esta decisión cambiará tu camino.",o:[
+  {e:"🏔️",t:"Cruzar la cordillera hacia Mendoza con los patriotas",k:"mendoza",r:"El viaje es largo y frío. En Mendoza, el general argentino José de San Martín organiza el <b>Ejército de los Andes</b> con soldados argentinos y chilenos. Te ofreces a ayudar en el campamento de El Plumerillo."},
+  {e:"🕵️",t:"Quedarse en Santiago y ayudar en secreto a los guerrilleros",k:"santiago",r:"Te conviertes en mensajero de los grupos de <b>Manuel Rodríguez</b>, un guerrillero que se disfrazaba para no ser reconocido, difundía noticias falsas para confundir a los realistas y organizaba ataques sorpresa a pueblos."}],
+  after:"Las dos opciones muestran cómo resistieron los patriotas durante la Reconquista: preparando un ejército en Mendoza y luchando en secreto dentro de Chile."},
+ ch:{type:"one",tag:"Avances y retrocesos de la causa patriota (OA 2)",q:"Para la causa patriota, la batalla de Rancagua fue…",
+  o:["Un avance, porque los patriotas ganaron","Un retroceso, porque fueron derrotados y volvió el gobierno del rey","No tuvo importancia para la Independencia"],
+  a:1,x:"Rancagua fue un gran retroceso: los patriotas perdieron y comenzó la Reconquista (1814–1817). El proceso de independencia tuvo avances y retrocesos."}},
+
+{yr:"1817",n:"Chacabuco",c:"#2F6E4E",e:"🐎",oa:"OA 2 · OA 1",
+ txt:{mendoza:["Enero de 1817. Cruzas la cordillera de los Andes con el Ejército de los Andes, como ayudante en el transporte de provisiones. El ejército avanza dividido en varias columnas, por distintos pasos, para sorprender a los realistas.",
+   "El 12 de febrero de 1817, en la cuesta de <b>Chacabuco</b>, al norte de Santiago, los patriotas logran una gran victoria. Lo ves con tus propios ojos."],
+  santiago:["Enero de 1817. Llevas mensajes secretos mientras los guerrilleros de Manuel Rodríguez atacan pueblos al sur de Santiago. Los realistas mandan tropas a perseguirlos y descuidan el norte.",
+   "El 12 de febrero de 1817 llega la noticia: el Ejército de los Andes cruzó la cordillera y venció en <b>Chacabuco</b>. Las autoridades realistas huyen de Santiago."]},
+ extra:"Después de la victoria, Bernardo O'Higgins es nombrado <b>Director Supremo</b> de Chile. Comienza la <b>Patria Nueva</b>.",
+ src:{t:"Lo que muestran los documentos",x:"El plan de San Martín no terminaba en Chile: buscaba llegar por mar al Perú, el principal centro del poder realista en América del Sur."},
+ dec:{q:"O'Higgins organiza el nuevo gobierno. ¿Qué te gustaría hacer ahora?",o:[
+  {e:"🖨️",t:"Volver a trabajar en una imprenta",k:"imprenta",r:"El nuevo gobierno necesita informar a la población. Vuelves a componer letras: ahora imprimes noticias y decretos de la Patria Nueva."},
+  {e:"✉️",t:"Ser mensajero del ejército",k:"mensajero",r:"Recorres a caballo los caminos entre Santiago y el sur llevando cartas entre los jefes del ejército. Todavía quedan tropas realistas en el sur del país."}],
+  after:""},
+ ch:{type:"one",tag:"Proceso continental (OA 1)",q:"¿Por qué un general argentino, José de San Martín, ayudó a liberar a Chile?",
+  o:["Porque la independencia era un proceso de todo el continente: para asegurarla había que derrotar el poder realista en el Perú, y Chile era un paso clave","Porque Chile era parte de Argentina en esa época","Porque el rey de España se lo ordenó"],
+  a:0,x:"La Independencia de Chile fue parte de un proceso continental. Argentinos y chilenos lucharon juntos, y después de Chile la expedición siguió hacia el Perú."}},
+
+{yr:"1818",n:"La Independencia",c:"#B0782A",e:"🇨🇱",oa:"OA 2 · OA g",
+ txt:["El 12 de febrero de 1818, exactamente un año después de Chacabuco, se proclama la <b>Independencia de Chile</b>. El acta dice que Chile es un Estado libre e independiente de España.",
+  "Pero la guerra no ha terminado. Un ejército realista avanza desde el sur. El 19 de marzo de 1818, en <b>Cancha Rayada</b>, cerca de Talca, los realistas sorprenden de noche al ejército patriota y lo derrotan. O'Higgins queda herido.",
+  "En Santiago corre un rumor: «¡O'Higgins murió! ¡Todo está perdido!». Mientras tanto, en su hacienda de Paine, <b>Paula Jaraquemada</b> recibe a los soldados que se retiran, les da comida, caballos y ayuda para reorganizarse."],
+ src:{t:"Lo que muestran los documentos",x:"Distintos testimonios cuentan que, tras Cancha Rayada, hubo pánico en Santiago, y que Manuel Rodríguez llamó a la población a no rendirse."},
+ dec:{q:"Escuchas el rumor de que O'Higgins murió. ¿Qué haces?",o:[
+  {e:"🏃",t:"Creer el rumor y huir con tu familia",k:"huir",r:"Huyes con muchas otras familias. Días después te enteras de que el rumor era falso: O'Higgins estaba herido, pero vivo, y el ejército se estaba reorganizando. Los rumores pueden causar pánico."},
+  {e:"🔎",t:"Buscar a alguien que venga del frente para confirmar la noticia",k:"verificar",r:"Un soldado que llega de Talca te cuenta la verdad: O'Higgins está herido, pero vivo, y San Martín reúne a las tropas. Verificar una noticia antes de creerla te ayudó a no caer en el pánico."}],
+  after:"El 5 de abril de 1818, en los llanos de <b>Maipú</b>, cerca de Santiago, los patriotas logran la victoria decisiva. O'Higgins, todavía herido, llega al final de la batalla y abraza a San Martín: es el famoso <b>abrazo de Maipú</b>."},
+ ch:{type:"one",tag:"Trabajo con fuentes · Contrastar relatos (OA g)",
+  pre:`<div class="src"><b>Relato A · Soldado patriota (texto adaptado para este juego)</b>Ganamos una gran batalla en los llanos de Maipú. El enemigo huyó hacia el sur y en Santiago todos celebran.</div>
+  <div class="src"><b>Relato B · Oficial realista (texto adaptado para este juego)</b>En Maipú nuestras tropas fueron vencidas. Muchos soldados cayeron prisioneros y los demás debimos retirarnos.</div>`,
+  q:"Compara los dos relatos. ¿En qué <b>coinciden</b>?",
+  o:["En que los patriotas ganaron la batalla de Maipú","En que la batalla ocurrió en Rancagua","En que los dos autores celebran el resultado"],
+  a:0,x:"Aunque cada autor cuenta la batalla desde su bando y con emociones distintas, ambos coinciden en el resultado. Comparar fuentes ayuda a encontrar los hechos en que distintas versiones están de acuerdo."}}
+];
+const TIMELINE=[
+ {y:"1808",t:"Napoleón invade España y el rey Fernando VII queda cautivo"},
+ {y:"1810",t:"Cabildo abierto y Primera Junta Nacional de Gobierno"},
+ {y:"1811",t:"Se instala el primer Congreso Nacional"},
+ {y:"1814",t:"Batalla de Rancagua y comienzo de la Reconquista"},
+ {y:"1817",t:"Cruce de los Andes y batalla de Chacabuco"},
+ {y:"1818",t:"Proclamación de la Independencia y batalla de Maipú"}];
+const REFLECT={q:"Según lo que viviste, ¿qué fue más importante para lograr la Independencia?",
+ o:[{e:"📰",t:"Las ideas y la prensa, como la Aurora de Chile"},{e:"🐎",t:"El Ejército de los Andes y sus victorias"},{e:"🤝",t:"El apoyo de muchas personas, como guerrilleros y mujeres como Paula Jaraquemada"},{e:"🌎",t:"Lo que pasaba en España y en el resto de América"}],
+ r:[{t:"Porque sin eso los otros factores no habrían tenido el mismo efecto; por ejemplo, [lo que vi en la historia] muestra que fue decisivo.",k:"f"},{t:"Porque sí, me gusta más esa opción.",k:"d"},{t:"Porque todos mis compañeros eligieron esa.",k:"t",why:"Que otros elijan algo no lo hace más importante: es la trampa de «todos lo hacen»."}]};
+const STRONG_BY_FACTOR=[
+ "Porque las ideas de libertad, difundidas por la prensa, convencieron a muchas personas de que Chile podía gobernarse a sí mismo.",
+ "Porque las victorias de Chacabuco y Maipú derrotaron militarmente a los realistas, y sin ellas la independencia no se habría consolidado.",
+ "Porque sin el apoyo de guerrilleros, mensajeros y personas como Paula Jaraquemada, el ejército no habría podido resistir ni reorganizarse.",
+ "Porque la prisión del rey en 1808 inició el proceso, y la lucha en todo el continente permitió derrotar al poder realista."];
+
+/* ===================== ESTADO ===================== */
+const KEY="decisiones_v1";
+let G=null;
+let SAVED={};try{SAVED=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.assign(SAVED,{last:G})));}catch(e){}};
+const app=document.getElementById("app");
+const $=h=>{app.innerHTML=`<div class="fade">${h}</div>`;window.scrollTo(0,0);};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const strip=h=>h.replace(/<[^>]+>/g,"");
+const canSpeak=("speechSynthesis" in window);
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-CL";u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
+let SAYT="";const sayBtn=t=>{SAYT=strip(t);return canSpeak?`<button class="iconbtn" aria-label="Escuchar" onclick="speak(SAYT)">🔊</button>`:"";};
+function confetti(n){const box=document.createElement("div");box.className="confetti";const cols=["#B23A3A","#24315E","#E0A526","#FFFFFF","#1F8A5B"];
+ for(let i=0;i<n;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.4+"s";p.style.animationDuration=(1.3+Math.random())+"s";box.appendChild(p);}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),2800);}
+const MAXP=CH.length*10+20+10;
+const RANKS=[[0,"📝 Aprendiz de historiador"],[50,"🗞️ Cronista de la Independencia"],[80,"🏛️ Historiador de la Patria"]];
+const rankOf=p=>RANKS.filter(r=>p>=r[0]).pop()[1];
+
+function tlBar(now){
+  return `<div class="tl">${YEARS.map((y,i)=>`${i?`<div class="l ${i<=now?"done":""}"></div>`:""}<div class="n ${i<now?"done":i===now?"now":""}"><div class="d"></div><span>${y}</span></div>`).join("")}</div>`;
+}
+const topBar=()=>`<div class="top"><div class="brand">🇨🇱 Tu camino a la Independencia</div><div class="row"><span class="chip">👤 ${esc(G.name)}</span><span class="chip">⭐ ${G.pts} pts</span></div></div>`;
+
+/* ===================== INICIO ===================== */
+function home(){
+  const best=SAVED.best||0;
+  $(`<div class="top"><div class="brand">🇨🇱 Tu camino a la Independencia</div><button class="btn ghost sm" onclick="guide()">📘 Guía docente</button></div>
+   <div class="chap"><div class="head" style="background:linear-gradient(120deg,#24315E,#7A4A2A)"><div><div class="kicker" style="opacity:.8">Historia de decisiones · 6° básico</div><h2 style="font-size:40px">Viaja a Santiago, 1809</h2></div><div class="yr">1808<br>1818</div></div>
+    <div class="body">
+     <p>Vas a vivir la Independencia de Chile como un joven aprendiz de Santiago. En cada capítulo tomarás <b>decisiones</b> que cambian tu propio camino, y resolverás <b>desafíos de historiador</b> que te dan puntos.</p>
+     <div class="talk"><span>⚠️</span><span>Tus decisiones cambian lo que vive tu personaje, pero <u>no</u> cambian los hechos de la historia: esos ocurrieron tal como los cuentan las fuentes.</span></div>
+     <label style="font-weight:800;display:block;margin:10px 0 6px">¿Cómo se llama tu personaje? (o el nombre de su equipo)</label>
+     <input class="inp" id="nm" maxlength="22" placeholder="Ej: Antonia" value="${esc(SAVED.name||"")}">
+     <div class="row" style="margin-top:16px"><button class="btn y" onclick="start()">Comenzar el viaje ▸</button>${best?`<span class="chip">🏅 Mejor puntaje en esta tablet: ${best}/${MAXP}</span>`:""}</div>
+    </div></div>`);
+}
+function start(){
+  const n=document.getElementById("nm").value.trim()||"Aprendiz";SAVED.name=n;
+  G={name:n,i:0,pts:0,path:{},log:[]};save();chapter();
+}
+
+/* ===================== CAPÍTULO ===================== */
+function chapter(){
+  if(G.i>=CH.length) return timeline();
+  const c=CH[G.i];
+  const txt=Array.isArray(c.txt)?c.txt:c.txt[G.path.c4||"mendoza"];
+  const all=txt.concat(c.extra?[c.extra]:[]);
+  $(topBar()+tlBar(G.i)+`<div class="chap"><div class="head" style="background:${c.c}"><div><div class="kicker" style="opacity:.85">Capítulo ${G.i+1} de ${CH.length} · ${c.oa}</div><h2>${c.e} ${c.n}</h2></div><div class="yr">${c.yr}</div></div>
+   <div class="body"><div class="row" style="justify-content:flex-end;margin-bottom:6px">${sayBtn(all.join(" "))}</div>
+    ${all.map(p=>`<p>${p}</p>`).join("")}
+    <div class="src"><b>📜 ${c.src.t}</b>${c.src.x}</div>
+    <div id="dec"><div class="q2">🤔 ${c.dec.q}</div>
+     <div class="opts">${c.dec.o.map((o,j)=>`<button class="opt" onclick="decide(${j})"><span class="e">${o.e}</span>${o.t}</button>`).join("")}</div>
+     <div class="talk"><span>👥</span><span>En pareja: conversen antes de decidir. ¿Qué harían ustedes en esa época y por qué?</span></div></div>
+   </div></div>`);
+}
+function decide(j){
+  const c=CH[G.i],o=c.dec.o[j];
+  if(o.k){if(G.i===3)G.path.c4=o.k;if(G.i===4)G.path.c5=o.k;if(G.i===5)G.path.c6=o.k;}
+  G.log.push({c:G.i,d:o.t});save();
+  document.querySelectorAll("#dec .opt").forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add("sel");});
+  document.querySelector("#dec .talk").remove();
+  document.getElementById("dec").insertAdjacentHTML("beforeend",`<div class="fb info"><h3>${o.e} Tu decisión</h3><p>${o.r}</p>${c.dec.after?`<p style="margin-top:8px">${c.dec.after}</p>`:""}</div>
+   <button class="btn y full" style="margin-top:14px" onclick="challenge()">Desafío de historiador ▸</button>`);
+}
+
+/* ===================== DESAFÍO ===================== */
+let CTRY=0,MSEL=[];
+function challenge(){
+  const c=CH[G.i],h=c.ch;CTRY=0;MSEL=[];
+  $(topBar()+tlBar(G.i)+`<div class="panel"><span class="tag">🧠 ${h.tag}</span>
+   ${h.pre||""}
+   <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div class="q2">${h.q}</div>${sayBtn(h.q+". "+h.o.join(". "))}</div>
+   <div class="opts" id="co">${h.o.map((o,j)=>`<button class="opt" onclick="${h.type==="multi"?`toggleM(${j})`:`answer(${j})`}"><span class="e">${h.type==="multi"?"⬜":"◯"}</span>${o}</button>`).join("")}</div>
+   ${h.type==="multi"?`<button class="btn full" id="chk" style="margin-top:14px" onclick="checkM()" disabled>Revisar mi respuesta</button>`:""}
+   <div id="fb"></div></div>`);
+}
+function toggleM(j){
+  const i=MSEL.indexOf(j);if(i>=0)MSEL.splice(i,1);else MSEL.push(j);
+  document.querySelectorAll("#co .opt").forEach((b,k)=>{const on=MSEL.includes(k);b.classList.toggle("sel",on);b.querySelector(".e").textContent=on?"✅":"⬜";});
+  document.getElementById("chk").disabled=!MSEL.length;
+}
+function checkM(){
+  const h=CH[G.i].ch,ok=MSEL.length===h.a.length&&h.a.every(x=>MSEL.includes(x));
+  CTRY++;
+  if(ok||CTRY>=2){
+    const p=ok?(CTRY===1?10:5):0;G.pts+=p;save();
+    document.querySelectorAll("#co .opt").forEach((b,k)=>{b.disabled=true;b.classList.remove("sel");b.classList.add(h.a.includes(k)?"good":"bad");b.querySelector(".e").textContent=h.a.includes(k)?"✔":"✘";});
+    document.getElementById("chk").remove();
+    finishCh(ok,p,h.x);
+  }else{
+    document.getElementById("fb").innerHTML=`<div class="fb bad"><h3>Todavía no</h3><p>${MSEL.some(x=>!h.a.includes(x))?"Marcaste algo que no fue causa de la Independencia. ¡Revisa las fechas!":"Te faltan causas por marcar."} Tienes otro intento.</p></div>`;
+  }
+}
+function answer(j){
+  const h=CH[G.i].ch,ok=j===h.a;CTRY++;
+  const btns=[...document.querySelectorAll("#co .opt")];
+  if(ok||CTRY>=2){
+    const p=ok?(CTRY===1?10:5):0;G.pts+=p;save();
+    btns.forEach((b,k)=>{b.disabled=true;if(k===h.a){b.classList.add("good");b.querySelector(".e").textContent="✔";}else if(k===j){b.classList.add("bad");b.querySelector(".e").textContent="✘";}});
+    finishCh(ok,p,h.x);
+  }else{
+    btns[j].classList.add("bad","shake");btns[j].disabled=true;btns[j].querySelector(".e").textContent="✘";
+    document.getElementById("fb").innerHTML=`<div class="fb bad"><h3>Esa no es</h3><p>Piensa en lo que pasó en el capítulo y vuelve a intentarlo.</p></div>`;
+  }
+}
+function finishCh(ok,p,x){
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"good":"info"}"><h3>${ok?`✔ ¡Bien pensado! +${p} puntos`:"La respuesta correcta está marcada en verde"}</h3><p>${x}</p></div>
+   <button class="btn y full" style="margin-top:14px" onclick="G.i++;save();chapter()">${G.i+1<CH.length?"Siguiente capítulo ▸":"Ordenar mi diario ▸"}</button>`;
+  if(ok)confetti(16);
+}
+
+/* ===================== LÍNEA DE TIEMPO FINAL (OA a) ===================== */
+let TL=null;
+function timeline(){
+  TL={pool:shuffle(TIMELINE.map((x,i)=>Object.assign({i},x))),placed:[],err:0};
+  drawTL();
+}
+function drawTL(){
+  const done=TL.placed.length===TIMELINE.length;
+  $(topBar()+tlBar(6)+`<div class="panel"><span class="tag">⏳ Pensamiento temporal · Líneas de tiempo (OA a)</span>
+   <h2 style="font-size:30px;margin-bottom:6px">Tu diario se desordenó</h2>
+   <p class="muted" style="margin-bottom:14px">Toca los hechos <b>del más antiguo al más reciente</b>. Cada uno se ubicará en la línea de tiempo.</p>
+   <div class="order" style="margin-bottom:16px">${TIMELINE.map((_,k)=>{const p=TL.placed[k];return `<div class="slot ${p?"filled":""}"><span class="num">${k+1}</span>${p?`<b>${p.y}</b>&nbsp;· ${p.t}`:"…"}</div>`;}).join("")}</div>
+   ${done?"":`<div class="opts" id="pool">${TL.pool.map((x,j)=>`<button class="opt" onclick="pickTL(${j})"><span class="e">📌</span>${x.t}</button>`).join("")}</div>`}
+   <div id="fb"></div></div>`);
+  if(done){
+    const p=TL.err===0?20:TL.err<=2?10:5;G.pts+=p;save();
+    document.getElementById("fb").innerHTML=`<div class="fb good"><h3>✔ ¡Línea de tiempo completa! +${p} puntos</h3><p>${TL.err===0?"Sin ningún error.":`Tuviste ${TL.err} error${TL.err>1?"es":""}.`} El proceso de Independencia duró una década: desde las noticias de 1808 hasta la victoria de Maipú en 1818.</p></div>
+     <button class="btn y full" style="margin-top:14px" onclick="reflect()">Último desafío ▸</button>`;
+    confetti(30);
+  }
+}
+function pickTL(j){
+  const x=TL.pool[j],need=TL.placed.length;
+  if(x.i===need){TL.placed.push(x);TL.pool.splice(j,1);drawTL();}
+  else{TL.err++;const b=document.querySelectorAll("#pool .opt")[j];b.classList.add("bad","shake");setTimeout(()=>b.classList.remove("bad","shake"),500);
+    document.getElementById("fb").innerHTML=`<div class="fb bad"><h3>Ese hecho no va en el lugar ${need+1}</h3><p>Pista: ¿qué ocurrió primero? Mira los años de los capítulos.</p></div>`;}
+}
+
+/* ===================== REFLEXIÓN FINAL (OA i) ===================== */
+let RF=null;
+function reflect(){
+  RF={f:null};
+  $(topBar()+tlBar(6)+`<div class="panel"><span class="tag">💬 Pensamiento crítico · Fundamentar opiniones (OA i)</span>
+   <div class="q2">${REFLECT.q}</div><p class="muted" style="margin-bottom:12px">No hay una única respuesta correcta. Lo que importa es que tu razón sea fuerte.</p>
+   <div class="opts" id="rf">${REFLECT.o.map((o,j)=>`<button class="opt" onclick="pickF(${j})"><span class="e">${o.e}</span>${o.t}</button>`).join("")}</div>
+   <div id="rr"></div><div id="fb"></div></div>`);
+}
+function pickF(j){
+  RF.f=j;document.querySelectorAll("#rf .opt").forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add("sel");});
+  const rs=[{t:STRONG_BY_FACTOR[j],k:"f"},REFLECT.r[1],REFLECT.r[2]];const order=[[1,0,2],[2,1,0],[0,2,1],[1,2,0]][j];
+  RF.rs=rs;
+  document.getElementById("rr").innerHTML=`<div class="q2" style="margin-top:18px">¿Cuál es la mejor razón para defender tu elección?</div>
+   <div class="opts" id="rsn">${order.map(k=>`<button class="opt" data-k="${k}" onclick="pickR(${k})">${rs[k].t}</button>`).join("")}</div>`;
+}
+function pickR(k){
+  const r=RF.rs[k],ok=r.k==="f";
+  document.querySelectorAll("#rsn .opt").forEach(b=>{const kk=+b.dataset.k;b.disabled=true;if(RF.rs[kk].k==="f")b.classList.add("good");else if(kk===k)b.classList.add("bad");});
+  const p=ok?10:0;G.pts+=p;save();
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"good":"bad"}"><h3>${ok?`✔ ¡Argumento sólido! +10 puntos`:r.k==="d"?"😐 Razón débil":"🪤 Razón tramposa"}</h3>
+   <p>${ok?"Tu razón explica <b>por qué</b> ese factor fue importante y lo relaciona con lo que pasó.":r.k==="d"?"«Porque sí» no explica nada. La razón fuerte está marcada en verde.":r.why+" La razón fuerte está marcada en verde."}</p></div>
+   <button class="btn y full" style="margin-top:14px" onclick="ending()">Ver mi final ▸</button>`;
+  if(ok)confetti(16);
+}
+
+/* ===================== FINAL PERSONALIZADO ===================== */
+function ending(){
+  const P=G.path;
+  const t1=P.c5==="imprenta"?"Aprendiz de la imprenta de la Patria":"Correo del Ejército de la Patria";
+  const t2=P.c4==="santiago"?"Durante la Reconquista te quedaste en Santiago y ayudaste en secreto a los guerrilleros de Manuel Rodríguez":"Durante la Reconquista cruzaste la cordillera de los Andes y volviste con el Ejército de los Andes";
+  const t3=P.c6==="verificar"?", y cuando todos tenían miedo, verificaste el rumor antes de creerlo.":". Huiste por un rumor falso, pero aprendiste que antes de creer hay que verificar.";
+  if(G.pts>(SAVED.best||0))SAVED.best=G.pts;save();
+  $(`<div class="panel result" style="max-width:760px;margin:2vh auto 0">
+    <div class="medal">${P.c5==="imprenta"?"🖨️":"✉️"}</div>
+    <div class="kicker muted" style="margin-top:10px">Tu historia</div>
+    <h1 style="font-size:38px;margin:6px 0">${esc(G.name)}</h1>
+    <p style="font-size:24px;font-weight:800;color:var(--red);margin-bottom:8px">${t1}</p>
+    <p style="font-size:20px">${t2}${t3}</p>
+    <p style="font-size:30px;font-weight:800;margin:14px 0 4px">⭐ ${G.pts} de ${MAXP} puntos</p>
+    <span class="chip">${rankOf(G.pts)}</span>
+    <div style="text-align:left;margin:18px 0">
+     <h3 style="font-size:22px;margin-bottom:6px">Tus decisiones</h3>
+     <ul style="padding-left:24px">${G.log.map(l=>`<li><b>${CH[l.c].yr}:</b> ${l.d}</li>`).join("")}</ul>
+    </div>
+    <div class="talk" style="text-align:left"><span>🗣️</span><span>Para conversar: compara tu camino con el de otra pareja. ¿Tomaron decisiones distintas? Aun así, ¿cambió algún hecho histórico? ¿Por qué?</span></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn y" onclick="home()">↻ Jugar otro camino</button></div></div>`);
+  confetti(70);
+}
+
+/* ===================== GUÍA DOCENTE ===================== */
+function guide(){
+  $(`<div class="top"><div class="row"><button class="iconbtn" onclick="home()">←</button><div class="brand">📘 Guía docente</div></div></div>
+   <div class="panel guide">
+    <h2 style="font-size:28px">Tu camino a la Independencia · 6° básico</h2>
+    <p class="muted">Historia de decisiones en 6 capítulos (1808–1818). Duración estimada: 30 a 40 minutos, en parejas.</p>
+    <h3>Objetivos de Aprendizaje</h3>
+    <ul>
+     <li><b>OA 1:</b> Explicar los principales antecedentes de la Independencia de las colonias americanas y reconocer que la Independencia de Chile se enmarca en un proceso continental. <i>(Capítulos 1 y 5)</i></li>
+     <li><b>OA 2:</b> Explicar el desarrollo del proceso de Independencia de Chile, considerando actores y bandos, hombres y mujeres destacados, avances y retrocesos de la causa patriota y acontecimientos significativos (cabildo abierto de 1810, Primera Junta, primer Congreso, batallas de Rancagua, Chacabuco y Maipú, Declaración de la Independencia). <i>(Todos los capítulos)</i></li>
+    </ul>
+    <h3>Habilidades</h3>
+    <ul>
+     <li><b>OA a</b> Representar secuencias cronológicas en líneas de tiempo: diario final.</li>
+     <li><b>OA b</b> Aplicar conceptos relacionados con el tiempo: capítulo 2 (1810 no es la independencia).</li>
+     <li><b>OA e</b> Obtener información de diversas fuentes: capítulo 3 (fuentes primarias y secundarias).</li>
+     <li><b>OA g</b> Contrastar información de fuentes: capítulo 6 (dos relatos de Maipú).</li>
+     <li><b>OA i</b> Fundamentar opiniones: reflexión final.</li>
+     <li><b>OA l</b> Explicar múltiples causas de un proceso histórico: capítulo 1.</li>
+    </ul>
+    <h3>Puntaje (máximo ${MAXP})</h3>
+    <ul><li>6 desafíos de historiador: 10 puntos al primer intento y 5 al segundo.</li><li>Línea de tiempo: 20 puntos sin errores, 10 con uno o dos, 5 con más.</li><li>Reflexión final: 10 puntos si eligen la razón fuerte.</li><li>Las decisiones del personaje no dan puntos: no hay decisiones correctas o incorrectas.</li></ul>
+    <h3>Sugerencias de uso</h3>
+    <ul>
+     <li>Antes de jugar, aclare que las decisiones cambian la experiencia del personaje, no los hechos.</li>
+     <li>Al cierre, compare caminos entre parejas: quienes cruzaron a Mendoza y quienes se quedaron en Santiago vivieron la Reconquista de forma distinta.</li>
+     <li>El capítulo 6 conecta con la verificación de rumores: puede relacionarlo con las noticias falsas de hoy.</li>
+     <li>Los «relatos adaptados» del capítulo 6 fueron escritos para el juego, a partir de los hechos. No son citas textuales de fuentes de la época.</li>
+    </ul>
+    <h3>Personajes históricos que aparecen</h3>
+    <p>Fernando VII, Napoleón Bonaparte, Mateo de Toro y Zambrano, José Miguel Carrera, Javiera Carrera, fray Camilo Henríquez, Bernardo O'Higgins, José de San Martín, Manuel Rodríguez y Paula Jaraquemada. El protagonista y los clientes de la tienda (don Ignacio y don Ramón) son ficticios.</p>
+   </div>`);
+}
+home();
+</script>
+</body>
+</html>
