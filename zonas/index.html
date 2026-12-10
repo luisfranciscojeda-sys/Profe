@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorador de Chile: zonas naturales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F1FA;--card:#fff;--ink:#1B2240;--muted:#5E6584;--line:#E1DEEE;--navy:#22305E;--yellow:#FFC93C;
+ --good:#16996A;--goodbg:#E3F6EE;--bad:#D63E4E;--badbg:#FCE9EB;
+ --ng:#E8A33D;--nc:#D9C25B;--c:#7FB24A;--s:#2E8B6E;--a:#4A8FC9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.5;-webkit-tap-highlight-color:transparent;min-height:100vh}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.15}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit;font-size:inherit}
+.app{max-width:1180px;margin:0 auto;padding:18px 20px 40px;min-height:100vh;display:flex;flex-direction:column}
+.fade{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:12px 22px;border-radius:18px;font-weight:800;font-size:19px;background:var(--navy);color:#fff;box-shadow:0 4px 0 #111a3a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #111a3a}
+.btn.y{background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 #c99500}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.sm{min-height:48px;padding:8px 16px;font-size:16px;border-radius:14px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:24px;color:var(--navy)}
+.brand .b{width:46px;height:46px;border-radius:14px;background:var(--navy);display:grid;place-items:center;font-size:24px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;display:inline-flex;gap:6px;align-items:center}
+.iconbtn{min-width:54px;min-height:54px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:22px;display:grid;place-items:center;flex:none}
+.panel{background:var(--card);border-radius:26px;padding:24px;border:2px solid var(--line)}
+.muted{color:var(--muted)}
+.kicker{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+/* home */
+.hero{background:var(--navy);color:#fff;border-radius:28px;padding:24px 28px;margin-bottom:20px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.hero h1{font-size:34px}.hero p{color:#C9D0EE}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:220px}
+.mode .ic{font-size:44px}.mode h3{font-size:24px}
+.stars{color:#E0A800;font-size:20px;letter-spacing:2px}
+/* stage */
+.stage{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.mapbox{height:calc(100vh - 120px);min-height:520px;max-height:900px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:10px}
+.mapbox svg{height:100%;width:auto;display:block}
+.zone{cursor:pointer;transition:opacity .2s}
+.zone .land{stroke:#22305E;stroke-width:.6}
+.zone .lab{stroke:#22305E;stroke-width:1.5}
+.zone.dim{opacity:.3}
+.zone.sel .lab{stroke-width:4}
+.zone.hl .lab{stroke:#FFC93C;stroke-width:6}
+.zone.ok .lab{stroke:var(--good);stroke-width:7}
+.zone.bad .lab{stroke:var(--bad);stroke-width:7}
+.zone.off{opacity:.25;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:14px}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:22px;animation:pop .35s ease}
+.qcard .big{font-size:60px;line-height:1}
+.qcard .text{font-family:'Baloo 2',system-ui,sans-serif;font-size:30px;font-weight:800;line-height:1.2;margin-top:6px}
+.prog{flex:1;height:14px;background:var(--line);border-radius:99px;overflow:hidden;min-width:120px}
+.prog i{display:block;height:100%;background:var(--yellow);border-radius:99px;transition:width .4s}
+.fb{border-radius:20px;padding:16px 18px;animation:fade .3s ease}
+.fb.good{background:var(--goodbg)}.fb.bad{background:var(--badbg)}.fb.info{background:#EEF0FB}
+.fb h3{font-size:23px;margin-bottom:2px}
+.fb.good h3{color:var(--good)}.fb.bad h3{color:var(--bad)}.fb.info h3{color:var(--navy)}
+.talk{background:#FFF1D6;border-radius:18px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:17px}
+.facts{display:grid;gap:10px}
+.fact{display:flex;gap:12px;background:var(--bg);border-radius:16px;padding:12px 14px}
+.fact .e{font-size:28px;flex:none;width:36px;text-align:center}
+.fact b{display:block;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.clue{background:#FFF8E1;border-left:6px solid var(--yellow);border-radius:14px;padding:12px 16px;font-size:21px;font-weight:700;margin-bottom:10px;animation:fade .3s ease}
+.clue.locked{background:var(--bg);border-left-color:var(--line);color:var(--muted);font-weight:600}
+.result{text-align:center}
+.result .medal{font-size:100px;line-height:1;animation:pop .5s ease}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:12px;height:16px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+@media (max-width:760px){
+  .stage{grid-template-columns:1fr}
+  .mapbox{height:58vh;min-height:400px;display:flex;justify-content:center}
+  .side{order:-1}
+  .hero .ic{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* ============ MAPA (contorno real de Chile continental, Natural Earth 1:50m) ============ */
+const CHILE="M89.2,18.9L89.8,18.7L91.3,18.5L92.9,18.5L94.9,17.7L97.0,16.1L98.4,13.9L99.0,11.8L99.0,10.0L98.4,7.7L98.2,6.1L98.9,5.3L100.9,5.0L102.4,3.5L103.6,2.1L103.9,4.4L106.1,7.4L106.8,10.9L107.3,11.3L110.3,13.0L110.4,13.4L109.9,14.0L109.5,14.9L109.8,16.1L110.3,17.7L110.5,19.1L110.8,20.6L111.2,23.0L111.4,25.1L112.2,28.2L112.3,30.2L112.3,31.4L112.9,32.5L114.1,33.9L115.7,35.2L116.9,36.9L117.8,37.9L119.1,38.8L119.9,39.6L120.3,40.2L120.4,40.6L120.0,41.1L118.6,43.2L116.6,46.4L116.6,46.8L118.5,49.1L118.8,50.1L118.8,51.3L118.2,52.9L116.2,53.4L115.7,53.8L115.7,54.3L116.1,55.0L116.1,56.5L116.8,58.2L116.4,58.8L115.7,59.6L115.7,60.3L115.9,61.2L116.7,61.9L119.8,64.3L120.0,64.6L120.0,64.8L118.8,66.4L118.7,67.4L118.7,69.0L118.9,70.1L119.3,70.5L120.8,71.0L122.8,74.6L124.6,78.0L124.6,81.0L124.8,84.4L126.0,87.1L126.2,89.2L126.5,91.6L128.0,93.1L128.5,96.1L128.7,97.7L128.6,98.7L129.7,101.9L129.8,104.6L129.5,106.6L129.6,107.7L129.7,108.5L130.7,109.1L131.1,109.6L132.5,109.8L134.5,109.8L138.0,109.1L140.6,108.4L143.6,112.0L142.3,116.9L140.3,124.7L138.7,130.7L138.4,131.5L138.1,132.7L134.6,134.4L129.6,136.9L127.0,138.2L123.8,139.8L123.0,141.2L122.0,142.0L121.0,142.9L120.7,143.9L119.7,144.6L118.8,147.0L118.8,148.8L119.3,150.0L120.3,150.5L120.7,152.0L121.0,153.0L121.6,153.8L121.5,154.5L120.9,155.0L119.9,155.3L119.2,156.7L118.3,160.4L118.2,161.7L119.1,165.0L119.6,166.8L121.0,173.3L121.2,175.1L119.3,177.5L118.6,179.0L118.3,180.4L118.3,181.4L118.5,182.4L120.0,185.4L121.8,188.1L122.7,189.6L122.7,191.5L122.3,192.5L121.3,193.0L119.2,193.7L118.3,194.8L117.4,195.0L116.5,194.1L115.5,194.3L114.3,195.1L113.8,196.9L112.7,200.1L111.8,201.0L111.1,203.4L109.9,206.9L109.3,209.0L109.0,210.5L107.8,211.5L106.3,213.4L105.3,215.3L104.8,215.8L104.0,216.0L103.4,217.7L101.3,220.3L100.8,223.2L100.1,224.8L100.0,227.7L98.8,232.9L98.6,234.1L97.4,235.0L95.9,237.0L95.4,238.5L96.1,242.9L97.0,247.4L97.0,249.5L96.7,252.3L96.5,253.6L97.0,254.1L98.0,254.4L98.4,255.5L97.6,256.3L97.3,257.6L96.5,259.2L94.2,259.8L93.4,259.2L93.1,259.7L93.2,260.8L92.7,262.1L91.5,265.6L90.8,268.7L90.3,270.0L90.5,271.2L90.9,271.8L90.9,272.5L90.2,273.2L89.6,274.4L89.0,274.6L88.3,274.2L87.5,275.0L87.4,276.5L87.0,278.3L86.8,280.6L86.5,283.4L87.4,285.3L88.6,288.8L89.6,289.7L90.5,289.6L91.3,290.3L91.8,291.1L91.2,292.6L90.1,292.9L90.0,293.7L90.4,295.5L90.7,297.3L91.7,298.2L92.1,300.6L93.1,301.4L93.0,304.5L94.0,308.2L95.0,309.2L95.5,309.7L95.2,311.3L94.3,312.5L94.2,314.6L94.5,316.0L95.5,317.4L96.3,317.6L97.5,317.0L98.7,317.7L98.9,318.9L99.0,320.0L98.4,321.4L97.7,324.0L97.5,326.6L97.7,330.6L98.1,333.7L98.1,335.6L98.2,336.5L97.8,337.1L96.7,337.4L95.8,337.5L95.0,338.0L94.8,339.0L94.2,340.6L93.6,341.8L92.5,343.6L91.8,345.5L91.2,346.7L91.3,347.5L90.9,349.1L90.4,350.5L89.6,354.9L88.4,355.9L87.4,356.3L87.0,356.9L87.3,358.2L88.3,358.5L88.7,359.5L88.5,361.0L89.2,362.5L89.2,364.2L89.8,367.4L89.2,369.6L89.4,371.4L89.4,373.2L88.5,374.7L86.9,374.9L85.9,376.2L84.3,377.7L84.1,378.8L83.9,379.9L83.2,380.2L82.2,380.2L81.4,380.4L80.2,381.7L79.0,382.5L78.7,383.6L78.8,384.9L78.2,385.7L77.3,387.2L76.8,388.9L77.3,390.4L77.9,393.1L78.0,394.3L77.2,396.6L76.7,398.0L77.2,399.9L77.7,400.9L77.2,403.2L76.9,404.6L77.2,407.3L78.3,410.2L79.4,412.8L79.5,415.9L79.8,418.3L80.4,420.9L81.4,421.9L82.3,422.8L82.1,424.1L81.5,425.6L80.6,426.8L78.5,427.1L76.7,428.2L75.3,428.9L74.2,429.8L73.5,430.7L73.1,431.7L73.3,436.1L73.2,437.7L72.4,440.1L71.7,441.9L71.4,442.5L71.4,443.3L71.3,444.1L70.5,444.2L69.4,443.9L68.8,444.1L68.3,444.7L68.7,446.1L69.1,448.7L69.7,449.8L69.5,450.6L69.3,452.4L68.6,453.9L67.6,453.9L67.1,454.5L66.8,455.5L67.1,456.9L68.3,458.0L68.7,458.7L68.6,459.6L67.6,460.0L67.0,460.8L66.5,462.5L65.7,464.4L65.0,465.8L64.8,467.8L65.9,469.9L65.8,471.9L65.7,477.8L65.6,479.9L65.9,483.2L65.5,484.1L65.3,485.0L66.4,487.5L67.6,491.4L67.9,492.9L67.7,494.0L66.1,495.0L64.8,495.3L64.0,494.7L63.4,495.0L62.9,496.1L62.2,497.0L61.9,498.0L62.6,499.2L63.0,501.4L62.2,502.5L61.6,503.5L61.8,505.0L62.1,507.5L61.6,511.8L62.2,513.3L63.0,514.1L65.5,514.9L67.4,515.3L67.9,516.8L67.6,517.9L66.8,518.5L65.4,518.9L65.4,520.8L66.6,522.6L67.9,523.8L68.2,524.9L68.1,526.1L67.2,527.1L68.5,529.2L69.0,530.6L68.5,531.7L67.6,533.3L66.9,534.1L66.9,535.0L66.6,536.8L66.6,538.6L66.8,539.7L74.7,540.5L76.4,540.8L77.5,541.9L77.3,543.2L76.3,544.6L75.7,547.2L74.1,547.7L72.6,547.0L70.9,547.2L69.4,547.4L67.4,547.5L64.6,547.8L62.9,547.5L62.8,548.4L63.2,550.1L66.9,550.6L70.3,551.6L71.4,553.4L72.8,555.4L74.2,556.6L74.3,558.6L72.0,560.8L71.7,562.2L68.8,562.7L67.9,563.6L67.5,566.5L67.9,568.8L69.0,569.6L69.8,571.1L68.9,572.8L67.0,574.0L65.9,575.2L66.6,576.1L67.4,577.6L67.7,578.4L68.2,580.5L68.7,583.6L68.7,585.0L68.2,586.1L66.2,587.8L64.8,588.6L64.6,590.7L64.5,592.3L64.6,593.7L65.5,594.9L65.4,596.0L64.3,596.3L63.2,596.8L62.2,598.8L59.4,600.9L58.4,601.9L58.4,603.5L57.3,605.7L56.4,607.7L55.6,609.5L55.7,611.5L57.4,612.3L58.7,614.2L59.2,616.6L58.2,619.3L55.9,620.4L54.6,621.5L54.2,622.4L54.5,625.3L54.4,626.6L54.1,627.9L53.5,628.8L52.2,629.9L50.1,630.9L48.2,631.5L47.4,632.3L46.4,633.9L45.6,635.7L45.7,638.0L40.6,638.3L40.2,639.9L39.1,641.3L38.7,643.7L39.9,646.0L40.4,647.9L39.5,650.2L39.8,652.6L39.9,654.5L41.8,656.6L42.9,659.3L43.6,661.4L43.9,663.2L44.4,664.2L45.1,665.4L45.4,666.8L46.6,667.2L48.6,665.9L50.1,665.0L51.0,664.7L54.0,664.9L55.7,664.1L56.5,664.3L57.6,664.7L58.4,665.6L59.1,667.8L59.5,670.2L59.0,672.7L58.2,673.2L57.9,673.9L58.2,675.4L59.1,676.5L59.0,678.0L58.0,681.4L57.4,682.8L58.6,684.4L59.6,685.8L61.7,686.9L63.4,688.4L64.7,689.6L64.4,691.3L65.2,691.8L68.4,691.8L73.2,691.9L80.8,692.0L88.1,692.1L96.5,692.2L100.4,693.5L104.0,694.7L108.5,694.7L113.0,696.2L116.4,697.1L118.4,697.5L120.4,697.8L120.7,699.1L111.7,697.3L109.7,696.2L108.0,696.1L104.7,697.4L102.8,700.4L101.9,701.3L99.6,702.1L97.3,702.3L89.6,705.2L86.9,705.5L85.0,706.3L83.1,707.4L82.4,709.8L82.7,711.3L80.6,716.5L80.1,719.5L80.1,721.0L80.7,723.4L80.0,727.6L78.5,728.5L75.1,729.7L72.8,728.8L68.8,728.1L65.9,726.5L62.3,725.3L61.1,724.6L57.9,721.4L57.5,720.4L57.3,719.0L59.0,717.1L59.9,716.9L62.6,717.0L64.8,716.7L66.3,717.7L66.6,720.0L66.0,721.2L65.5,721.9L65.6,722.5L67.2,721.7L68.0,716.6L73.5,714.1L75.2,712.7L77.0,710.4L77.2,709.8L77.4,708.9L76.2,708.2L73.7,707.3L65.5,712.0L61.8,713.3L59.4,714.6L56.5,717.1L56.0,717.8L55.4,719.4L55.1,721.2L52.3,720.4L47.9,717.8L47.1,716.9L47.9,715.5L49.2,714.5L49.4,710.7L49.7,709.4L50.6,708.4L52.3,707.2L53.1,707.0L53.8,707.5L53.9,708.3L56.7,708.3L62.0,705.0L64.2,704.9L67.1,705.7L70.4,705.2L71.0,704.9L71.7,704.1L69.3,703.2L66.9,702.8L60.3,702.4L58.8,702.8L56.9,704.5L56.3,704.1L55.9,703.2L53.6,702.6L52.5,702.7L51.5,703.6L51.7,704.8L51.1,706.3L49.0,707.6L47.6,709.8L47.6,711.5L47.6,712.4L47.1,712.9L46.0,713.5L42.5,713.1L40.6,711.3L39.8,710.1L37.6,708.7L42.4,707.1L44.1,706.2L45.6,704.0L46.8,702.7L46.0,701.7L45.0,701.7L45.0,703.2L44.0,704.5L41.8,703.9L38.5,705.7L36.5,705.2L33.3,705.8L31.7,704.8L31.4,703.6L31.9,702.2L31.4,700.0L30.4,699.5L29.5,699.7L29.1,698.3L28.1,696.1L27.7,695.4L27.2,694.4L27.7,694.1L28.8,694.4L29.8,695.1L31.3,695.2L34.6,696.7L36.0,696.3L36.7,696.0L37.0,694.7L37.0,693.6L37.6,693.6L39.4,695.0L40.6,694.9L42.7,695.3L43.8,695.2L45.7,694.6L48.8,692.9L50.4,691.2L51.2,691.0L52.1,691.2L52.8,691.7L52.8,692.9L53.5,694.0L54.5,694.9L54.8,696.0L54.6,697.1L52.8,698.6L52.5,699.1L53.1,699.7L53.8,699.4L54.8,698.7L55.4,697.7L55.5,697.1L55.6,696.3L55.5,695.4L54.1,692.8L53.9,692.1L53.9,690.9L55.5,689.8L56.0,688.9L56.1,687.3L55.2,686.1L51.7,683.5L45.9,680.8L45.2,681.1L44.8,681.6L45.3,681.9L46.1,682.1L51.3,684.3L52.6,685.6L53.5,685.9L54.6,686.7L54.3,688.0L49.1,689.2L44.9,691.8L41.8,693.4L39.6,692.8L38.6,691.2L37.5,689.1L35.9,687.9L35.0,688.0L34.2,687.8L33.6,687.2L32.4,687.7L29.6,686.2L28.8,685.6L30.8,683.6L33.1,684.4L33.6,678.6L32.9,677.3L30.0,675.9L28.6,676.1L26.6,675.9L25.3,675.3L23.8,675.0L22.6,674.6L20.9,673.7L18.9,673.2L16.2,669.6L15.1,667.7L14.5,665.6L18.6,665.6L21.0,665.2L21.6,664.4L20.7,662.7L19.6,661.4L20.4,660.2L21.6,659.2L22.9,659.6L26.1,661.8L26.6,663.2L28.9,667.5L29.5,668.0L29.7,668.3L34.4,670.8L35.0,670.8L34.8,668.7L36.1,665.9L37.4,665.0L38.0,665.0L38.1,664.6L36.8,663.4L37.5,661.9L37.1,661.8L36.0,662.8L33.7,667.7L32.3,668.6L30.4,666.3L29.3,664.8L28.8,664.2L29.0,661.7L32.7,662.2L31.5,661.4L27.0,659.9L26.0,659.3L25.2,659.0L23.7,657.3L21.9,655.9L25.0,653.3L26.6,651.5L31.6,652.4L32.6,651.9L31.8,650.6L30.8,651.0L29.2,650.2L26.8,647.7L26.9,646.4L27.3,644.1L28.3,643.6L30.3,643.1L32.7,643.9L33.7,644.5L34.6,644.2L33.7,642.5L32.1,641.8L30.4,640.6L30.6,639.3L31.1,638.1L31.6,636.9L31.9,635.2L31.7,633.8L32.2,633.2L32.9,632.9L33.0,632.4L31.5,632.5L31.0,634.2L30.8,635.8L29.7,637.0L29.3,638.4L29.0,640.1L28.4,642.0L27.1,641.3L26.4,640.5L26.1,640.0L26.2,639.0L25.9,633.0L25.8,627.9L26.5,623.9L28.3,622.3L29.1,621.9L29.9,622.1L31.0,622.1L31.8,621.5L29.2,620.5L27.6,621.1L26.5,621.9L24.3,621.3L23.9,619.3L22.7,617.5L22.5,615.2L22.6,612.0L25.6,612.3L28.0,612.9L34.3,612.8L39.5,616.0L41.8,615.5L41.7,614.9L39.9,614.2L38.8,612.4L38.2,611.9L37.9,610.8L37.8,609.6L36.5,605.1L36.0,605.2L35.4,606.8L34.4,609.3L32.9,610.6L30.6,611.1L28.3,611.4L26.4,610.9L25.9,609.8L26.0,608.6L25.1,608.0L22.9,607.4L22.2,607.2L21.5,606.1L22.6,604.4L23.4,603.4L24.5,603.6L25.5,604.0L26.8,605.3L28.1,605.6L29.5,604.5L29.8,603.8L28.9,603.4L28.1,603.2L26.8,602.6L24.2,600.6L25.5,598.6L28.5,596.2L29.4,595.6L28.6,593.7L29.5,591.5L28.6,589.7L26.9,587.8L24.7,587.3L24.2,587.9L24.1,588.7L24.5,589.3L24.3,589.7L23.8,589.7L20.9,589.3L19.0,588.0L15.9,586.8L15.5,585.9L15.1,584.6L16.2,582.2L15.7,582.2L13.7,584.0L10.6,585.0L8.3,585.3L7.3,586.0L6.9,586.6L7.6,586.9L8.8,587.0L9.8,589.3L9.6,590.1L9.1,590.7L8.0,590.8L5.8,589.3L4.7,587.5L4.7,586.1L5.5,584.2L9.0,581.7L10.0,580.6L12.0,579.4L14.8,576.7L17.2,575.2L16.0,573.9L14.8,572.1L14.9,569.5L19.7,568.5L21.9,568.9L24.6,568.8L26.1,568.2L27.1,568.1L29.4,567.3L30.4,566.3L30.6,565.6L30.6,564.9L30.4,564.1L30.0,561.9L30.4,561.2L31.4,560.4L32.6,560.1L33.2,560.2L34.8,560.9L34.4,562.0L33.8,563.4L32.6,568.7L31.9,569.9L31.0,571.0L31.6,573.1L30.6,574.6L26.2,576.3L25.7,576.3L26.0,576.9L28.5,576.8L30.5,576.4L32.5,575.1L33.1,573.0L33.9,568.9L34.9,568.4L36.2,568.3L36.8,569.2L36.6,571.3L36.6,573.4L35.0,579.5L33.0,582.0L32.7,582.7L32.9,583.4L34.4,583.3L35.6,582.0L36.5,580.3L37.3,577.9L37.2,576.2L37.5,575.2L37.9,571.7L38.5,570.0L38.4,567.5L37.3,566.6L35.8,566.1L35.4,564.6L36.2,561.6L39.1,561.7L41.9,559.6L43.7,558.9L44.7,559.1L48.3,561.0L49.0,561.1L48.8,560.3L48.3,559.8L46.9,559.2L44.3,557.1L40.8,556.8L41.4,554.0L42.1,551.5L43.8,551.2L46.7,550.4L52.1,546.7L53.0,543.9L53.3,540.7L50.7,539.9L47.9,537.8L45.7,536.8L43.7,535.4L44.1,533.3L44.4,530.0L46.8,529.2L48.0,524.6L46.3,521.1L46.7,518.5L48.9,516.2L49.2,514.7L49.9,513.0L51.8,512.8L51.8,511.9L51.7,510.2L50.4,508.1L50.3,505.4L51.5,502.1L53.4,502.3L53.8,502.2L52.5,500.2L51.4,498.0L51.5,497.1L52.6,496.4L53.8,496.0L55.1,497.1L57.0,500.7L57.3,499.7L56.5,496.1L55.9,491.6L53.9,492.2L52.1,491.9L51.4,491.2L50.7,490.2L51.4,488.9L52.0,488.0L53.3,486.9L56.1,486.4L58.2,485.0L58.8,482.0L58.2,482.3L57.1,484.9L55.2,485.8L54.3,485.7L53.2,485.2L51.0,482.9L49.8,482.4L48.7,482.3L47.7,482.9L45.2,486.9L44.1,487.6L39.6,487.9L38.0,487.5L36.2,486.9L36.4,485.9L36.9,484.8L37.9,484.2L38.0,483.6L36.6,483.5L35.0,482.4L34.2,480.9L33.9,478.4L32.5,474.4L32.2,471.5L33.2,469.4L35.4,461.4L36.1,457.3L37.2,453.6L37.2,451.3L40.2,449.1L41.4,447.8L44.0,440.4L44.3,436.5L40.2,424.5L39.6,422.2L39.4,419.3L40.4,414.6L40.5,412.8L39.6,410.2L37.3,406.0L37.3,403.8L38.3,401.6L37.3,398.8L37.8,397.1L38.3,395.8L41.9,396.5L43.6,396.1L44.5,395.3L45.2,393.1L45.5,389.5L45.7,388.0L46.0,385.8L47.8,384.9L48.4,382.7L49.9,379.8L51.4,371.6L53.0,369.5L54.5,367.2L53.9,363.7L54.9,362.1L55.8,360.9L56.6,358.8L57.7,356.8L60.3,353.9L61.0,350.4L63.0,344.3L63.4,340.4L64.0,337.8L63.9,335.3L65.1,332.3L66.2,329.8L66.6,328.4L69.3,325.0L69.7,322.4L68.7,320.6L68.7,317.8L68.0,313.9L69.7,312.5L70.4,311.4L72.6,305.2L72.5,302.7L73.1,299.7L71.7,296.1L71.4,288.1L70.6,281.9L69.3,275.4L69.4,271.7L68.6,267.2L68.6,264.6L69.2,258.6L73.5,254.9L74.3,250.7L74.8,245.0L74.7,240.9L74.2,239.0L72.1,236.0L71.6,230.5L72.0,229.1L73.7,227.6L74.9,225.5L75.6,222.2L76.9,219.6L77.4,213.3L78.5,208.3L79.0,206.5L80.8,204.3L81.0,203.8L81.3,202.1L81.2,198.2L81.5,195.7L82.8,191.0L83.0,188.8L84.5,183.9L84.8,180.4L85.5,178.6L85.2,176.5L85.7,171.9L84.7,169.2L84.4,167.7L85.7,162.9L86.6,161.7L88.0,159.5L88.6,157.0L88.7,155.5L86.9,147.6L86.7,144.9L87.1,138.6L87.7,134.6L87.5,131.4L87.7,129.7L88.1,127.6L89.3,125.1L89.6,123.3L89.2,122.6L87.7,121.6L86.4,119.4L86.3,117.1L86.7,115.5L86.9,113.1L88.6,112.7L89.6,111.4L90.5,109.0L91.7,103.1L92.2,95.8L92.9,91.5L93.3,89.3L93.8,84.8L94.4,81.9L94.6,79.1L94.4,77.1L92.7,66.5L92.7,62.6L93.5,56.6L93.5,48.1L93.3,46.1L92.7,44.3L92.5,41.8L91.5,37.3L90.5,28.6L90.5,23.9L90.1,20.0L89.2,18.9ZM117.7,705.0L117.7,711.0L117.7,716.9L117.6,722.3L117.6,727.8L117.6,733.1L117.6,738.5L117.4,744.6L117.3,749.1L115.0,749.1L114.3,749.5L110.5,750.2L104.0,749.2L102.4,748.2L100.2,746.2L99.5,746.8L97.4,747.6L95.4,748.3L93.6,748.4L92.0,747.5L91.7,747.1L91.3,747.0L87.9,748.2L84.1,747.0L81.0,746.3L76.2,745.9L72.8,744.4L66.6,744.5L65.5,744.0L65.1,742.6L65.4,741.9L66.7,741.5L67.1,740.7L68.5,740.9L70.2,742.0L70.7,741.9L71.8,740.9L73.6,740.0L74.2,739.9L77.3,741.0L78.6,740.9L80.4,740.4L80.7,740.0L81.0,739.2L81.5,738.8L83.1,738.6L84.7,739.0L84.8,740.3L84.6,741.7L86.7,742.1L89.2,742.1L90.9,742.6L91.1,741.7L88.3,739.5L87.2,738.1L85.7,737.2L83.7,736.8L82.1,734.2L82.1,731.9L82.0,729.7L85.5,728.4L84.7,726.5L85.9,725.1L87.4,724.6L88.7,729.9L89.8,731.7L88.5,732.1L85.8,732.1L87.3,734.7L89.8,735.6L91.9,737.5L92.0,739.0L93.1,739.6L96.0,739.6L97.9,739.4L98.9,738.4L100.0,738.1L101.9,739.3L105.1,740.1L106.0,740.7L106.6,741.8L106.6,742.9L106.8,743.4L107.8,743.1L109.1,741.7L109.8,741.2L110.6,740.9L111.1,740.6L111.1,740.1L108.7,739.1L96.1,734.2L94.4,732.2L93.4,729.8L93.5,727.2L94.4,726.4L96.6,725.4L100.8,724.0L105.6,722.0L106.2,721.6L106.1,720.3L105.5,719.5L103.6,718.8L101.6,718.7L99.7,718.7L97.8,719.0L94.4,720.4L92.4,720.3L90.6,719.6L89.2,718.1L88.5,716.1L88.5,714.9L88.7,713.7L89.6,712.5L90.7,712.0L91.7,712.1L92.7,711.8L93.3,711.4L93.8,710.8L93.6,710.4L93.2,710.0L91.7,709.1L91.1,708.3L89.8,707.0L90.5,706.7L92.8,706.5L94.4,707.4L95.9,708.4L96.9,708.4L97.7,708.0L99.6,706.6L101.2,704.9L102.7,703.0L103.9,701.8L105.2,701.7L109.2,705.4L110.5,705.5L115.1,703.5L115.7,703.6L117.3,704.6L117.7,705.0ZM142.5,755.1L142.0,755.8L141.0,756.8L139.6,757.6L138.3,757.9L137.4,757.4L136.9,756.7L136.6,756.0L136.4,755.6L135.8,755.6L135.2,755.6L134.4,755.8L132.7,756.8L132.0,757.1L131.5,757.2L126.6,756.4L126.2,756.1L125.6,755.5L125.0,753.4L123.0,751.6L126.1,750.6L129.8,750.6L137.0,751.4L139.8,751.5L142.1,753.3L142.4,754.3L142.5,755.1ZM35.6,518.9L34.4,519.3L33.3,519.4L32.1,519.1L30.1,519.2L28.1,518.4L26.3,517.3L25.8,516.6L26.0,515.7L27.3,513.6L28.6,509.6L29.5,503.8L28.8,501.6L28.8,500.7L29.2,499.6L29.3,498.5L29.2,497.4L29.4,496.3L30.8,494.1L31.0,493.1L31.0,492.0L31.6,489.8L31.5,489.1L31.0,488.5L31.4,487.9L36.2,489.5L39.5,489.9L39.6,491.6L40.3,492.9L40.7,495.3L41.1,495.9L40.9,497.6L39.4,498.3L39.5,499.9L40.4,501.3L39.1,501.9L37.8,502.2L37.5,502.6L36.5,502.9L35.3,503.7L35.7,504.4L37.2,506.1L38.8,507.2L39.8,508.9L41.0,510.7L40.4,511.9L39.3,513.5L37.5,514.5L36.0,515.2L36.1,517.8L35.6,518.9ZM24.3,634.9L24.5,637.9L24.2,640.8L23.6,644.5L23.7,645.2L24.4,645.4L24.6,645.8L24.4,647.7L24.0,649.2L23.3,650.4L22.9,651.8L22.4,652.1L20.7,652.4L19.7,652.2L19.0,650.6L18.8,649.6L18.8,648.3L17.9,646.5L17.8,645.8L18.2,644.7L19.0,644.1L19.1,642.3L19.5,641.8L20.3,641.1L20.4,640.7L20.4,640.5L20.1,640.4L16.6,642.7L16.3,643.3L16.1,644.1L16.1,647.0L15.5,648.7L14.9,649.0L13.3,649.1L11.2,648.9L8.8,647.4L7.2,647.8L6.9,646.0L7.7,644.4L10.6,644.6L11.1,641.9L10.1,641.3L9.1,640.2L8.5,639.2L9.1,638.5L10.8,637.4L11.6,637.3L12.5,637.9L14.6,637.4L14.5,635.7L12.6,634.9L13.0,633.7L15.4,632.4L16.8,631.2L16.9,629.8L16.3,628.4L16.5,627.8L17.6,626.6L19.3,626.1L20.0,626.2L21.5,627.0L22.9,627.1L23.2,627.3L23.5,628.2L24.3,634.9ZM7.8,627.3L6.0,627.3L5.6,623.7L7.7,618.6L7.8,616.6L7.2,615.1L6.9,613.9L7.0,613.4L9.7,612.4L10.5,613.5L11.6,616.4L13.5,620.5L13.4,624.5L12.4,625.4L9.1,626.4L7.8,627.3ZM25.8,710.5L26.1,710.6L26.6,710.6L27.6,710.9L30.9,711.3L33.9,712.2L35.4,713.1L37.5,713.4L39.1,714.5L39.9,714.8L40.7,714.9L43.0,717.0L43.1,717.2L45.6,718.8L45.7,719.1L44.3,719.2L41.4,718.4L39.9,718.4L38.8,718.1L38.6,718.0L38.4,717.1L38.1,716.6L35.3,714.4L34.1,713.9L32.1,713.5L29.8,713.8L28.1,713.5L27.6,713.6L25.3,711.9L23.0,710.4L22.0,708.7L20.6,707.4L20.6,707.0L21.2,706.7L22.8,707.4L24.3,708.7L25.2,709.2L25.8,710.5ZM22.9,623.8L22.6,624.3L20.6,624.0L17.2,624.5L15.8,622.7L15.1,619.8L14.7,619.2L13.9,617.6L13.4,616.5L12.6,614.8L12.2,613.1L12.0,612.5L12.8,611.5L16.4,610.5L17.6,608.8L18.7,609.0L18.4,612.4L19.1,613.6L20.3,614.5L20.5,614.9L20.7,616.1L21.4,618.0L22.1,618.9L22.3,619.4L22.3,619.8L22.0,620.5L22.9,623.8ZM49.1,721.6L49.6,723.2L49.8,723.6L51.0,723.3L52.9,723.2L56.2,723.8L56.5,724.0L57.9,725.7L59.0,726.5L60.6,728.1L59.0,729.2L58.0,730.8L58.0,731.6L57.4,732.1L56.4,732.5L54.9,733.5L53.1,733.6L51.3,734.1L50.5,734.5L50.0,734.5L49.4,734.3L48.8,733.8L48.6,733.3L49.8,732.8L51.4,731.1L51.7,729.3L50.0,729.0L49.0,729.2L48.2,729.2L47.3,728.7L46.8,729.5L46.5,730.3L46.8,731.6L46.6,732.0L46.0,732.2L44.5,731.7L43.0,730.9L42.9,730.4L43.3,728.7L43.2,727.9L42.9,726.6L42.7,726.5L42.2,726.5L40.4,726.7L38.6,725.1L37.7,723.4L34.4,722.9L36.9,720.5L40.8,720.2L42.1,721.4L46.3,722.2L46.1,720.9L46.1,720.5L46.7,719.9L47.1,719.9L47.6,720.3L48.4,720.5L48.8,720.8L49.1,721.6ZM18.8,684.6L19.5,688.5L20.0,689.0L21.6,689.3L23.4,691.3L23.4,691.9L21.3,695.2L20.8,697.6L18.4,697.4L17.3,695.0L15.7,692.8L15.1,690.1L14.3,687.8L15.8,686.5L17.3,686.7L17.4,685.0L18.8,684.6ZM100.6,750.4L113.4,752.4L117.3,751.2L120.5,751.2L121.4,752.9L118.2,754.6L118.0,755.1L118.4,755.6L121.7,755.8L122.5,756.4L123.3,757.1L122.6,758.2L122.6,758.7L122.9,759.1L125.3,760.7L126.4,761.6L126.9,762.4L127.0,763.8L127.0,764.9L126.5,765.0L125.3,764.7L124.1,764.0L123.1,762.4L122.4,762.1L120.3,761.8L118.3,761.0L116.7,761.1L115.3,760.7L113.9,761.0L113.5,760.5L112.9,759.4L112.9,758.9L113.6,757.3L113.6,756.8L113.2,756.8L111.7,757.1L111.1,756.9L109.4,755.7L108.8,755.4L107.1,755.3L106.1,757.5L106.1,758.0L107.0,759.4L108.9,761.5L108.0,761.5L105.3,760.9L104.5,760.5L103.7,759.4L102.1,758.8L101.5,758.4L101.3,758.0L101.3,756.6L100.9,756.4L98.6,756.7L98.2,756.4L98.0,755.8L97.7,755.5L96.2,754.9L96.1,754.6L96.7,754.2L97.1,753.2L97.7,749.6L100.6,750.4ZM73.6,732.6L77.2,734.2L79.5,734.2L79.5,735.2L79.8,736.9L79.4,737.6L78.5,738.3L78.0,739.3L77.6,739.5L75.0,738.3L72.3,736.6L70.9,736.9L69.1,736.5L67.7,736.6L66.8,737.5L64.7,738.0L64.3,736.2L62.4,734.4L60.5,733.0L61.6,730.8L62.8,730.4L64.0,729.7L68.6,730.5L71.0,731.1L73.6,732.6ZM36.2,539.9L35.4,540.8L34.1,540.9L32.2,541.9L32.0,542.8L31.9,543.8L33.3,545.1L33.9,546.6L34.7,548.8L35.3,550.9L35.2,551.6L35.3,552.7L36.3,554.4L36.4,555.2L36.3,555.9L35.9,557.3L35.6,557.5L34.6,557.7L34.6,558.5L34.4,558.8L31.7,558.9L30.4,558.5L30.5,555.9L28.8,554.9L27.7,553.2L26.4,550.2L25.3,549.3L24.0,547.0L22.1,545.0L24.3,543.7L23.9,541.5L25.2,540.7L27.1,539.9L28.5,540.5L29.8,540.3L30.4,539.8L30.2,537.5L30.6,535.7L32.1,534.8L33.5,534.7L34.1,535.7L34.9,536.7L36.7,537.5L36.7,538.5L36.2,539.9ZM48.2,547.6L44.2,549.2L42.3,548.7L41.6,547.5L41.2,546.5L40.8,544.8L41.5,543.9L42.9,542.6L43.4,541.8L43.7,540.8L43.6,539.9L43.8,539.0L44.6,538.7L47.5,539.7L50.5,541.2L51.5,542.2L51.7,543.0L50.4,544.8L49.5,546.2L48.2,547.6ZM11.1,665.6L10.7,667.4L9.4,667.3L9.0,666.8L8.8,665.6L8.4,665.1L8.9,663.9L9.3,662.6L9.2,661.6L11.1,661.7L13.5,661.9L14.1,662.2L13.4,663.1L12.7,663.6L11.3,663.9L11.1,665.6ZM14.3,628.7L14.1,630.3L11.8,633.4L9.7,635.2L7.9,636.6L6.7,636.6L5.7,635.9L6.8,634.8L8.2,633.7L7.7,632.2L7.3,631.8L6.8,631.6L5.8,630.9L6.1,629.7L6.6,629.2L7.4,628.8L8.1,629.0L11.2,628.2L12.2,627.6L14.1,627.4L14.3,628.7ZM14.2,608.8L13.0,609.0L12.8,608.4L11.8,607.3L12.7,606.5L14.5,605.8L15.9,605.9L17.2,606.5L17.3,607.1L15.1,608.0L14.6,608.5L14.2,608.8ZM21.2,524.2L19.0,524.5L18.5,523.9L18.5,523.4L18.9,523.0L20.0,522.7L20.8,523.0L21.2,523.6L21.3,524.0L21.2,524.2ZM37.8,548.4L37.3,548.7L36.8,548.6L36.4,547.9L36.2,547.0L35.2,545.7L34.9,545.1L34.9,544.3L35.4,543.2L36.4,542.9L36.9,542.9L37.7,544.2L37.9,545.6L38.1,547.1L37.8,548.4ZM23.0,677.5L23.0,679.2L22.5,679.7L22.0,679.9L20.9,679.4L20.3,679.4L19.2,680.2L18.3,680.7L17.0,680.6L15.2,680.0L13.7,682.5L12.9,683.3L11.4,684.5L11.2,683.1L12.2,681.1L12.6,679.7L13.5,677.6L15.3,678.3L17.8,677.6L20.2,676.2L22.2,676.1L22.9,676.9L23.0,677.5ZM15.1,657.9L12.0,659.5L11.1,658.9L8.8,658.9L9.4,657.1L9.6,655.8L10.0,655.4L10.1,654.3L10.8,652.2L12.6,652.9L14.0,653.1L15.9,653.8L18.0,654.2L18.5,656.0L16.6,656.8L15.1,657.9ZM35.0,528.5L35.3,529.5L34.6,529.7L33.5,529.5L32.9,530.3L32.6,530.4L30.0,529.7L29.6,529.4L29.7,528.4L32.5,528.3L34.2,527.7L34.5,527.8L35.0,528.5ZM29.7,690.6L29.2,690.8L27.5,690.4L26.5,689.9L25.2,688.9L25.0,687.8L24.3,686.5L24.7,686.5L26.2,687.0L26.8,687.4L27.5,688.2L29.8,689.4L30.1,689.8L30.0,690.2L29.7,690.6ZM26.9,565.8L26.1,566.7L24.5,567.1L23.0,566.4L21.1,566.8L21.0,565.3L21.6,564.0L23.0,562.5L24.1,560.5L23.9,557.7L24.7,557.1L25.2,556.1L27.0,555.4L27.4,557.6L26.9,561.3L28.1,563.5L28.3,564.2L28.0,565.1L26.9,565.8ZM134.6,769.8L134.0,769.8L132.6,769.5L130.5,769.3L130.2,769.1L130.2,768.9L130.4,768.6L131.6,768.3L135.0,768.5L135.5,768.7L135.6,768.9L135.0,769.6L134.6,769.8ZM152.2,756.6L150.9,757.4L150.0,757.4L149.6,757.1L149.6,756.7L149.8,756.3L150.2,755.9L151.1,755.4L151.4,755.3L152.7,755.8L152.2,756.6ZM80.0,749.3L80.8,750.6L81.0,750.8L83.0,751.4L83.9,751.1L86.0,750.9L87.3,750.4L89.2,750.2L91.3,753.3L91.1,754.3L89.4,755.3L88.2,755.5L87.1,755.2L87.3,754.7L87.0,754.2L86.3,753.7L85.6,753.7L84.5,754.1L83.9,754.1L82.8,753.6L80.8,753.2L80.4,752.8L80.4,752.1L80.0,751.8L77.9,750.7L76.6,749.9L75.5,749.7L75.1,749.8L74.7,750.3L73.7,750.7L73.4,750.6L73.1,750.3L72.9,749.8L73.3,748.8L73.9,748.7L76.7,748.9L78.5,749.3L80.0,749.3ZM139.1,767.5L138.5,767.7L138.1,767.3L137.5,767.1L134.8,766.5L134.8,766.2L135.0,765.7L135.6,765.3L136.6,764.8L137.4,763.7L137.8,763.8L138.1,764.2L138.8,765.8L139.6,766.9L139.5,767.3L139.1,767.5Z";
+const K=20,LAT0=-17.4,Y=lat=>(LAT0-lat)*K;
+const ZONES=[
+ {id:"ng",n:"Norte Grande",c:"#E8A33D",a:-17.4,b:-27.3},
+ {id:"nc",n:"Norte Chico",c:"#D9C25B",a:-27.3,b:-32.9},
+ {id:"c", n:"Zona Central",c:"#7FB24A",a:-32.9,b:-36.9},
+ {id:"s", n:"Zona Sur",c:"#2E8B6E",a:-36.9,b:-43.5},
+ {id:"a", n:"Zona Austral",c:"#4A8FC9",a:-43.5,b:-56.2}];
+const ZN=id=>ZONES.find(z=>z.id===id);
+function mapSVG(){
+  const clips=ZONES.map(z=>`<clipPath id="cp-${z.id}"><rect x="-20" y="${Y(z.a)}" width="200" height="${Y(z.b)-Y(z.a)}"/></clipPath>`).join("");
+  const g=ZONES.map(z=>{const y1=Y(z.a),y2=Y(z.b),cy=(y1+y2)/2,light=z.id==="nc"||z.id==="ng";
+    return `<g class="zone" id="z-${z.id}" onclick="zoneTap('${z.id}')" role="button" aria-label="${z.n}">
+      <rect x="-10" y="${y1}" width="360" height="${y2-y1}" fill="transparent"/>
+      <path class="land" d="${CHILE}" fill="${z.c}" clip-path="url(#cp-${z.id})"/>
+      <line x1="150" y1="${cy}" x2="176" y2="${cy}" stroke="${z.c}" stroke-width="3"/>
+      <rect class="lab" x="176" y="${cy-26}" width="168" height="52" rx="16" fill="${z.c}"/>
+      <text x="260" y="${cy+9}" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="25" fill="${light?'#1B2240':'#FFFFFF'}">${z.n}</text></g>`;}).join("");
+  const lines=ZONES.slice(1).map(z=>`<line x1="-6" y1="${Y(z.a)}" x2="172" y2="${Y(z.a)}" stroke="#22305E" stroke-width="1" stroke-dasharray="4 4" opacity=".45" pointer-events="none"/>`).join("");
+  return `<svg viewBox="-12 -8 362 790" xmlns="http://www.w3.org/2000/svg" aria-label="Mapa de Chile por zonas naturales"><defs>${clips}</defs>${g}${lines}</svg>`;
+}
+function zoneClass(id,cls,on=true){const el=document.getElementById("z-"+id);if(el)el.classList.toggle(cls,on);}
+function clearZones(){ZONES.forEach(z=>["dim","sel","hl","ok","bad","off"].forEach(c=>zoneClass(z.id,c,false)));}
+
+/* ============ CONTENIDO ============ */
+const INFO={
+ ng:{lim:"Desde el límite con Perú hasta el río Copiapó.",reg:"Arica y Parinacota, Tarapacá, Antofagasta y el norte de Atacama.",
+  clima:"Desértico: casi nunca llueve. Días calurosos y noches frías. En el altiplano llueve en verano (invierno altiplánico).",
+  rel:"Planicies litorales estrechas, farellón costero, la pampa (depresión intermedia), precordillera y altiplano.",
+  agua:"Muy pocos ríos. El Loa es el más largo de Chile. Hay grandes salares, como el de Atacama.",
+  vida:"Cactus, tamarugos y llareta. Llamas, alpacas, vicuñas y flamencos.",
+  pers:"Ciudades en la costa: Arica, Iquique y Antofagasta. Minería del cobre y del litio, pesca y turismo."},
+ nc:{lim:"Desde el río Copiapó hasta el río Aconcagua.",reg:"Sur de Atacama, Coquimbo y norte de Valparaíso.",
+  clima:"Semiárido: pocas lluvias, sobre todo en invierno, y cielos muy despejados.",
+  rel:"La cordillera de la Costa y los Andes se juntan. No hay depresión intermedia: hay valles transversales.",
+  agua:"Ríos que bajan de este a oeste y forman valles fértiles: Copiapó, Huasco, Elqui, Limarí y Choapa.",
+  vida:"Matorrales y cactus. Cuando llueve más de lo normal aparece el desierto florido. Guanacos, zorros y chinchillas.",
+  pers:"La Serena y Coquimbo. Minería de cobre y hierro, uva pisquera, papayas y observatorios astronómicos."},
+ c:{lim:"Desde el río Aconcagua hasta el río Biobío.",reg:"Valparaíso, Metropolitana, O'Higgins, Maule, Ñuble y parte del Biobío.",
+  clima:"Templado mediterráneo: veranos secos y calurosos, lluvias en invierno.",
+  rel:"Los cuatro relieves bien marcados: planicies litorales, cordillera de la Costa, una depresión intermedia amplia y la cordillera de los Andes.",
+  agua:"Ríos que se alimentan de lluvias y del deshielo, como el Maipo, el Rapel y el Maule.",
+  vida:"Bosque esclerófilo: peumo, boldo, quillay, litre y la palma chilena. Zorros, degús y cóndores.",
+  pers:"Vive la mayor parte de la población: Santiago, Valparaíso, Rancagua, Talca y Concepción. Agricultura, industria, servicios y puertos."},
+ s:{lim:"Desde el río Biobío hasta el golfo de Corcovado.",reg:"Sur del Biobío, La Araucanía, Los Ríos y Los Lagos.",
+  clima:"Templado lluvioso: llueve gran parte del año y las temperaturas son más frescas.",
+  rel:"Lagos, volcanes y una depresión intermedia baja. La cordillera de los Andes pierde altura.",
+  agua:"Ríos caudalosos y lagos de origen glaciar, como el Llanquihue y el Villarrica.",
+  vida:"Bosque templado lluvioso: araucarias, robles, coigües y alerces. Pudúes, chucaos y pumas.",
+  pers:"Temuco, Valdivia, Osorno y Puerto Montt. Ganadería lechera, trigo, papas, industria forestal y turismo."},
+ a:{lim:"Desde el golfo de Corcovado hasta el cabo de Hornos, más el Territorio Chileno Antártico.",reg:"Aysén y Magallanes y de la Antártica Chilena.",
+  clima:"Frío y lluvioso en el oeste; frío y más seco en el este (estepa), con vientos muy fuertes.",
+  rel:"Archipiélagos, fiordos y canales: la depresión intermedia se hunde en el mar. Campos de Hielo y glaciares.",
+  agua:"Enormes reservas de agua dulce en los glaciares. El río Baker es el más caudaloso de Chile.",
+  vida:"Bosques de lenga y coigüe de Magallanes, y la estepa patagónica. Huemules, guanacos, ñandúes y pingüinos.",
+  pers:"La zona con menos habitantes: Coyhaique y Punta Arenas. Ganadería ovina, pesca, salmonicultura, gas, petróleo y turismo."}};
+const FACTS=[["📍","Límites","lim"],["🗺️","Regiones","reg"],["🌡️","Clima","clima"],["⛰️","Relieve","rel"],["💧","Agua","agua"],["🌿","Flora y fauna","vida"],["👥","Personas y recursos","pers"]];
+
+const LEVELS=[
+ {n:"Paisajes y seres vivos",e:"🌿",items:[
+  {e:"🦙",t:"Llamas, alpacas y vicuñas en el altiplano",z:"ng",x:"El altiplano del Norte Grande, a más de 4.000 metros de altura, es el hogar de estos camélidos."},
+  {e:"🦩",t:"Flamencos en un salar",z:"ng",x:"Los salares del Norte Grande, como el de Atacama, son el hábitat de los flamencos."},
+  {e:"🌵",t:"Tamarugos en la pampa",z:"ng",x:"El tamarugo resiste la sequía extrema y le da nombre a la Pampa del Tamarugal, en el Norte Grande."},
+  {e:"🌸",t:"El desierto florido",z:"nc",x:"Cuando llueve más de lo normal, las semillas dormidas del Norte Chico florecen y cubren el desierto de colores."},
+  {e:"🌳",t:"Bosque de peumo, boldo y quillay",z:"c",x:"Es el bosque esclerófilo de la Zona Central: sus hojas duras resisten los veranos secos."},
+  {e:"🌴",t:"La palma chilena",z:"c",x:"La palma chilena crece en la Zona Central, por ejemplo en el Parque Nacional La Campana."},
+  {e:"🌲",t:"Bosque de araucarias",z:"s",x:"Las araucarias crecen en la cordillera de la Zona Sur, como en el Parque Nacional Conguillío."},
+  {e:"🌋",t:"Volcanes nevados junto a grandes lagos",z:"s",x:"La Zona Sur tiene muchos lagos y volcanes, como el Villarrica y el Osorno."},
+  {e:"🧊",t:"Glaciares que caen al mar",z:"a",x:"En la Zona Austral están los Campos de Hielo, de donde bajan glaciares hasta los fiordos."},
+  {e:"🦌",t:"Huemules en los bosques patagónicos",z:"a",x:"El huemul, que aparece en el escudo de Chile, vive sobre todo en los bosques de Aysén y Magallanes."}]},
+ {n:"Clima, relieve y agua",e:"🌦️",items:[
+  {e:"☀️",t:"Clima desértico: casi nunca llueve",z:"ng",x:"El Norte Grande tiene uno de los desiertos más secos del mundo: el de Atacama."},
+  {e:"🌤️",t:"Clima semiárido, con pocas lluvias y cielos despejados",z:"nc",x:"En el Norte Chico llueve poco, pero más que en el Norte Grande, sobre todo en invierno."},
+  {e:"🌦️",t:"Veranos secos y lluvias en invierno: clima mediterráneo",z:"c",x:"La Zona Central tiene clima templado mediterráneo, ideal para la agricultura."},
+  {e:"🌧️",t:"Llueve gran parte del año: clima templado lluvioso",z:"s",x:"En la Zona Sur las lluvias son abundantes y mantienen bosques y ríos caudalosos."},
+  {e:"🌬️",t:"Frío, nieve y vientos muy fuertes",z:"a",x:"La Zona Austral es la más fría y ventosa del país continental."},
+  {e:"🏞️",t:"Valles transversales: la cordillera de la Costa y los Andes se juntan",z:"nc",x:"En el Norte Chico no hay depresión intermedia; los ríos forman valles que cruzan de cordillera a mar."},
+  {e:"🗺️",t:"Una depresión intermedia amplia y los cuatro relieves bien marcados",z:"c",x:"En la Zona Central se distinguen claramente planicies litorales, cordillera de la Costa, depresión intermedia y Andes."},
+  {e:"🛶",t:"Fiordos, canales y miles de islas",z:"a",x:"En la Zona Austral la depresión intermedia se hunde en el mar y forma canales e islas."},
+  {e:"🏜️",t:"El río Loa, el más largo de Chile",z:"ng",x:"El Loa cruza el desierto del Norte Grande en forma de U hasta llegar al mar."},
+  {e:"🏔️",t:"Lagos de origen glaciar, como el Llanquihue",z:"s",x:"Los glaciares antiguos excavaron grandes lagos en la Zona Sur."}]},
+ {n:"Personas y recursos",e:"👥",items:[
+  {e:"⛏️",t:"La gran minería del cobre, como Chuquicamata",z:"ng",x:"El Norte Grande tiene las minas de cobre más grandes de Chile, como Chuquicamata y Escondida."},
+  {e:"🍇",t:"Uva pisquera y papayas en los valles",z:"nc",x:"Los valles del Norte Chico, como el de Elqui, producen uva para pisco y papayas."},
+  {e:"🏙️",t:"Donde vive la mayor parte de la población del país",z:"c",x:"El buen clima y la tierra fértil hicieron que la Zona Central concentre la mayoría de la población."},
+  {e:"🚢",t:"Los puertos de Valparaíso y San Antonio",z:"c",x:"Por los grandes puertos de la Zona Central entra y sale gran parte del comercio de Chile."},
+  {e:"🐄",t:"Lecherías y cultivos de trigo y papas",z:"s",x:"Las lluvias y los pastos verdes de la Zona Sur favorecen la ganadería lechera y los cultivos."},
+  {e:"🏘️",t:"Las ciudades de Temuco, Valdivia y Puerto Montt",z:"s",x:"Son ciudades importantes de la Zona Sur."},
+  {e:"🐑",t:"Grandes estancias con miles de ovejas",z:"a",x:"La estepa patagónica de la Zona Austral es ideal para la ganadería ovina."},
+  {e:"🛢️",t:"Extracción de gas y petróleo en Magallanes",z:"a",x:"En Magallanes, en la Zona Austral, se extraen gas natural y petróleo."},
+  {e:"🌊",t:"Las ciudades de Arica, Iquique y Antofagasta",z:"ng",x:"Las principales ciudades del Norte Grande están en la costa, donde el clima es más suave."},
+  {e:"🔭",t:"Las ciudades de La Serena y Coquimbo",z:"nc",x:"Son las ciudades más grandes del Norte Chico, en la región de Coquimbo."}]}];
+
+const TRAVEL=[
+ {who:"🧑‍🚀 Sofía",z:"ng",cl:["De día hace mucho calor y de noche, mucho frío.","Casi nunca llueve y veo muy pocas plantas.","Muy cerca hay una mina gigante de cobre y un salar."],x:"Estaba en el desierto de Atacama, en el Norte Grande."},
+ {who:"🧑‍🌾 Tomás",z:"nc",cl:["Estoy en un valle entre cerros secos.","Un río baja de la cordillera y riega muchos viñedos.","Aquí se produce el pisco y, algunos años, el desierto florece."],x:"Estaba en el valle de Elqui, en el Norte Chico."},
+ {who:"🚲 Valentina",z:"c",cl:["En verano hace calor y casi no llueve; las lluvias llegan en invierno.","Veo campos de frutales y viñas en un valle muy ancho.","Estoy cerca de la ciudad con más habitantes de Chile."],x:"Estaba cerca de Santiago, en la Zona Central."},
+ {who:"🛶 Martín",z:"s",cl:["Llueve muchísimo, casi todo el año.","Frente a mí hay un lago enorme y un volcán nevado.","Hay bosques de araucarias y muchas lecherías."],x:"Estaba en la región de La Araucanía, en la Zona Sur."},
+ {who:"⛴️ Isidora",z:"a",cl:["Hace frío y el viento sopla muy fuerte.","Navego entre islas, canales y fiordos.","Acabo de ver un glaciar gigante que cae al mar."],x:"Navegaba por los fiordos de la Zona Austral."},
+ {who:"🧗 Benjamín",z:"ng",cl:["Estoy a más de 4.000 metros de altura y me cuesta respirar.","Veo llamas, alpacas y vicuñas.","Frente a mí está el lago Chungará."],x:"Estaba en el altiplano del Norte Grande."},
+ {who:"🐑 Catalina",z:"a",cl:["Hay una estepa enorme, casi sin árboles.","Veo miles de ovejas en una estancia.","La ciudad más cercana es Punta Arenas."],x:"Estaba en la estepa patagónica de Magallanes, en la Zona Austral."}];
+
+/* ============ ESTADO ============ */
+const KEY="zonas_v1";
+let S={seen:[],lv:{},travel:null};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const app=document.getElementById("app");
+const $=h=>{app.innerHTML=`<div class="fade">${h}</div>`;window.scrollTo(0,0);};
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const canSpeak=("speechSynthesis" in window);
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-CL";u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
+let SAYT="";const sayBtn=t=>{SAYT=t;return canSpeak?`<button class="iconbtn" aria-label="Escuchar" onclick="speak(SAYT)">🔊</button>`:"";};
+function confetti(n){const box=document.createElement("div");box.className="confetti";const cols=["#E8A33D","#D9C25B","#7FB24A","#2E8B6E","#4A8FC9","#FFC93C"];
+ for(let i=0;i<n;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.4+"s";p.style.animationDuration=(1.3+Math.random())+"s";box.appendChild(p);}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),2800);}
+let onZone=()=>{};
+function zoneTap(id){onZone(id);}
+const topBar=(title,extra="")=>`<div class="top"><div class="row"><button class="iconbtn" aria-label="Volver" onclick="home()">←</button><div class="brand">${title}</div></div><div class="row">${extra}</div></div>`;
+const stage=side=>`<div class="stage"><div class="mapbox">${mapSVG()}</div><div class="side" id="side">${side}</div></div>`;
+
+/* ============ INICIO ============ */
+function home(){
+  onZone=()=>{};
+  const t=S.travel;
+  $(`<div class="top"><div class="brand"><div class="b">🧭</div>Explorador de Chile</div></div>
+   <div class="hero"><div><h1>Las zonas naturales de Chile</h1><p>Explora el mapa, clasifica paisajes y descubre dónde están los viajeros.</p></div><div class="ic" style="font-size:70px">🗺️</div></div>
+   <div class="modes">
+    <button class="mode" onclick="explore()"><span class="ic">🔍</span><h3>1. Explorar</h3><p class="muted">Toca cada zona del mapa y descubre su clima, relieve, flora, fauna y actividades.</p>
+      <span class="chip" style="margin-top:auto">${S.seen.length}/5 zonas exploradas</span></button>
+    ${LEVELS.map((L,i)=>`<button class="mode" onclick="classify(${i})"><span class="ic">${L.e}</span><h3>2.${i+1} Clasifica: ${L.n}</h3><p class="muted">Lee la tarjeta y toca en el mapa la zona correcta.</p>
+      <span class="stars" style="margin-top:auto">${starStr(S.lv[i]||0)}</span></button>`).join("")}
+    <button class="mode" onclick="travel()"><span class="ic">🧳</span><h3>3. ¿Dónde estoy?</h3><p class="muted">Lee las pistas de cada viajero y adivina en qué zona está. ¡Menos pistas, más puntos!</p>
+      <span class="chip" style="margin-top:auto">${t!==null&&t!==undefined?`Récord: ${t}/21 puntos`:"Sin jugar aún"}</span></button>
+   </div>
+   <div class="talk" style="margin-top:20px"><span>👥</span><span>Si juegan en pareja: antes de tocar el mapa, conversen y pónganse de acuerdo. ¿Por qué creen que es esa zona?</span></div>`);
+}
+
+/* ============ 1. EXPLORAR ============ */
+function explore(){
+  $(topBar("🔍 Explorar",`<span class="chip" id="seen">${S.seen.length}/5 exploradas</span>`)+stage(`<div class="panel"><h2 style="font-size:30px">Toca una zona del mapa</h2>
+   <p class="muted" style="margin-top:6px">Chile se divide en cinco zonas naturales según su clima, relieve, vegetación y la forma en que viven las personas.</p>
+   <div class="talk" style="margin-top:14px"><span>🧭</span><span>Empieza por el norte y baja hasta el sur. ¿Qué va cambiando?</span></div></div>`));
+  onZone=id=>{
+    clearZones();ZONES.forEach(z=>zoneClass(z.id,z.id===id?"sel":"dim"));
+    if(!S.seen.includes(id)){S.seen.push(id);save();}
+    document.getElementById("seen").textContent=S.seen.length+"/5 exploradas";
+    const z=ZN(id),I=INFO[id];
+    document.getElementById("side").innerHTML=`<div class="qcard" style="border-top:10px solid ${z.c}">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:34px">${z.n}</h2>${sayBtn(z.n+". "+FACTS.map(f=>f[1]+": "+I[f[2]]).join(" "))}</div>
+      <div class="facts" style="margin-top:12px">${FACTS.map(([e,n,k])=>`<div class="fact"><span class="e">${e}</span><div><b>${n}</b>${I[k]}</div></div>`).join("")}</div></div>
+      ${S.seen.length===5?`<div class="fb good"><h3>🏅 ¡Exploraste las 5 zonas!</h3><p>Ahora pon a prueba lo que aprendiste en «Clasifica».</p><button class="btn y sm" style="margin-top:10px" onclick="classify(0)">Ir a Clasifica ▸</button></div>`:""}`;
+    if(S.seen.length===5&&!S.exploredDone){S.exploredDone=1;save();confetti(50);}
+  };
+}
+
+/* ============ 2. CLASIFICA ============ */
+let C=null;
+function classify(lv){
+  C={lv,items:shuffle(LEVELS[lv].items),i:0,ok:0,tries:0,hint:false,done:false};
+  next();
+}
+function next(){
+  const L=LEVELS[C.lv];
+  if(C.i>=C.items.length) return classifyEnd();
+  const it=C.items[C.i];C.tries=0;C.hint=false;C.done=false;
+  $(topBar(`${L.e} ${L.n}`,`<div class="prog"><i style="width:${C.i/C.items.length*100}%"></i></div><span class="chip">${C.i+1}/${C.items.length}</span>`)+stage(`
+   <div class="qcard"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div class="big">${it.e}</div>${sayBtn(it.t)}</div>
+     <div class="text">${it.t}</div><p class="muted" style="margin-top:8px">¿En qué zona natural está? Tócala en el mapa.</p></div>
+   <div id="hintw"><button class="btn ghost sm" onclick="classHint()">💡 Pista: dejar solo 2 zonas</button></div>
+   <div id="fb"></div>`));
+  onZone=classAnswer;
+}
+function classHint(){
+  const it=C.items[C.i];C.hint=true;
+  const others=shuffle(ZONES.filter(z=>z.id!==it.z));const keep=[it.z,others[0].id];
+  ZONES.forEach(z=>{if(!keep.includes(z.id))zoneClass(z.id,"off");});
+  document.getElementById("hintw").innerHTML=`<p class="muted">💡 Es una de las dos zonas que quedaron.</p>`;
+}
+function classAnswer(id){
+  if(C.done)return;const it=C.items[C.i];
+  if(id===it.z){
+    C.done=true;if(C.tries===0&&!C.hint)C.ok++;
+    clearZones();zoneClass(id,"ok");ZONES.forEach(z=>{if(z.id!==id)zoneClass(z.id,"dim");});
+    document.getElementById("hintw").innerHTML="";
+    document.getElementById("fb").innerHTML=`<div class="fb good"><h3>✔ ¡${ZN(id).n}!</h3><p>${it.x}</p></div>
+      <button class="btn y full" style="margin-top:12px" onclick="C.i++;next()">${C.i+1>=C.items.length?"Ver resultado ▸":"Siguiente ▸"}</button>`;
+    confetti(14);
+  }else{
+    C.tries++;zoneClass(id,"bad");zoneClass(id,"off");setTimeout(()=>zoneClass(id,"bad",false),700);
+    document.getElementById("fb").innerHTML=`<div class="fb bad"><h3>✘ No es ${ZN(id).n}</h3><p>${C.tries===1?"Piensa en el clima y el paisaje de cada zona. ¡Inténtalo otra vez!":"Mira la tarjeta de nuevo: ¿hace calor o frío? ¿llueve mucho o poco?"}</p></div>`;
+  }
+}
+function classifyEnd(){
+  onZone=()=>{};
+  const n=C.items.length,st=C.ok>=9?3:C.ok>=7?2:1;
+  if(st>(S.lv[C.lv]||0)){S.lv[C.lv]=st;save();}
+  const nx=C.lv+1<LEVELS.length?C.lv+1:null;
+  $(`<div class="panel result" style="max-width:720px;margin:4vh auto 0"><div class="medal">${LEVELS[C.lv].e}</div>
+    <div class="stars" style="font-size:46px">${starStr(st)}</div>
+    <h1 style="font-size:36px">${st===3?"¡Excelente, explorador!":st===2?"¡Muy bien!":"¡Buen intento!"}</h1>
+    <p style="font-size:22px;margin:6px 0">${C.ok} de ${n} correctas al primer intento</p>
+    <p class="muted">${st<3?"Vuelve a intentarlo para conseguir las 3 estrellas.":"¡Lo dominas!"}</p>
+    <div class="talk" style="text-align:left;margin:18px 0"><span>🗣️</span><span>Para conversar: ¿qué tarjeta les costó más? ¿Qué pista del clima o del paisaje les ayudó a decidir?</span></div>
+    <div class="row" style="justify-content:center"><button class="btn ghost" onclick="classify(${C.lv})">↻ Repetir</button>
+     ${nx!==null?`<button class="btn y" onclick="classify(${nx})">Siguiente nivel ▸</button>`:`<button class="btn y" onclick="travel()">Jugar «¿Dónde estoy?» ▸</button>`}
+     <button class="btn ghost" onclick="home()">Inicio</button></div></div>`);
+  confetti(st*25);
+}
+
+/* ============ 3. ¿DÓNDE ESTOY? ============ */
+let T=null;
+function travel(){T={list:shuffle(TRAVEL),i:0,pts:0};trip();}
+function trip(){
+  if(T.i>=T.list.length)return travelEnd();
+  const v=T.list[T.i];T.k=1;T.done=false;
+  $(topBar("🧳 ¿Dónde estoy?",`<div class="prog"><i style="width:${T.i/T.list.length*100}%"></i></div><span class="chip">⭐ ${T.pts} pts</span>`)+stage(`
+   <div class="qcard"><div class="kicker muted">Viajero ${T.i+1} de ${T.list.length}</div><h2 style="font-size:32px;margin:4px 0 12px">${v.who} te envía pistas</h2>
+     <div id="clues"></div></div>
+   <div id="tctl"></div><div id="fb"></div>`));
+  renderClues();onZone=travelAnswer;
+}
+function renderClues(){
+  const v=T.list[T.i];
+  document.getElementById("clues").innerHTML=v.cl.map((c,j)=>j<T.k?`<div class="clue">🔎 Pista ${j+1}: ${c}</div>`:`<div class="clue locked">🔒 Pista ${j+1}</div>`).join("");
+  document.getElementById("tctl").innerHTML=T.done?"":`<div class="row"><span class="chip">Si aciertas ahora: ${4-T.k} punto${4-T.k>1?"s":""}</span>
+    ${T.k<3?`<button class="btn ghost sm" onclick="T.k++;renderClues()">Ver otra pista</button>`:""}</div><p class="muted" style="margin-top:6px">Toca en el mapa la zona donde crees que está.</p>`;
+}
+function travelAnswer(id){
+  if(T.done)return;const v=T.list[T.i];
+  if(id===v.z){
+    T.done=true;const p=4-T.k;T.pts+=p;T.k=3;renderClues();
+    clearZones();zoneClass(id,"ok");ZONES.forEach(z=>{if(z.id!==id)zoneClass(z.id,"dim");});
+    document.getElementById("fb").innerHTML=`<div class="fb good"><h3>✔ ¡Lo encontraste! +${p} punto${p>1?"s":""}</h3><p>${v.x}</p></div>
+      <button class="btn y full" style="margin-top:12px" onclick="T.i++;trip()">${T.i+1>=T.list.length?"Ver resultado ▸":"Siguiente viajero ▸"}</button>`;
+    confetti(14);
+  }else{
+    zoneClass(id,"bad");zoneClass(id,"off");setTimeout(()=>zoneClass(id,"bad",false),700);
+    if(T.k<3)T.k++;
+    renderClues();
+    const left=ZONES.filter(z=>!document.getElementById("z-"+z.id).classList.contains("off")).length;
+    if(left<=1){T.done=true;clearZones();zoneClass(v.z,"ok");ZONES.forEach(z=>{if(z.id!==v.z)zoneClass(z.id,"dim");});
+      document.getElementById("tctl").innerHTML="";
+      document.getElementById("fb").innerHTML=`<div class="fb info"><h3>Estaba en ${ZN(v.z).n}</h3><p>${v.x}</p></div>
+       <button class="btn y full" style="margin-top:12px" onclick="T.i++;trip()">${T.i+1>=T.list.length?"Ver resultado ▸":"Siguiente viajero ▸"}</button>`;
+    }else document.getElementById("fb").innerHTML=`<div class="fb bad"><h3>✘ No está en ${ZN(id).n}</h3><p>${T.k<3?"Te damos otra pista.":"Ya tienes todas las pistas. ¡Tú puedes!"}</p></div>`;
+  }
+}
+function travelEnd(){
+  onZone=()=>{};
+  const max=T.list.length*3;
+  if(S.travel===null||S.travel===undefined||T.pts>S.travel){S.travel=T.pts;save();}
+  $(`<div class="panel result" style="max-width:720px;margin:4vh auto 0"><div class="medal">🧳</div>
+    <h1 style="font-size:36px">¡Viaje terminado!</h1><p style="font-size:24px;margin:8px 0">${T.pts} de ${max} puntos</p>
+    <p class="muted">${T.pts>=max-3?"¡Eres un gran explorador de Chile!":"Vuelve a jugar e intenta adivinar con menos pistas."}</p>
+    <div class="talk" style="text-align:left;margin:18px 0"><span>🗣️</span><span>Para conversar: ¿qué pista les sirvió más para adivinar: el clima, el paisaje o las actividades de las personas? ¿Por qué?</span></div>
+    <div class="row" style="justify-content:center"><button class="btn ghost" onclick="travel()">↻ Jugar otra vez</button><button class="btn y" onclick="home()">Inicio</button></div></div>`);
+  confetti(60);
+}
+home();
+</script>
+</body>
+</html>
