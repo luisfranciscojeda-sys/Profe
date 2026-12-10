@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorice de la Independencia · 6° básico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F1E7;--card:#FFFDF8;--ink:#2A2118;--muted:#6B5E4E;--line:#E6DCC8;--navy:#24315E;--red:#B23A3A;--gold:#E0A526;--good:#1F8A5B;--goodbg:#E4F4EA;--bad:#C2413F}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.45;-webkit-tap-highlight-color:transparent;min-height:100vh}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.15}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit;font-size:inherit}
+.app{max-width:1120px;margin:0 auto;padding:16px 18px 40px}
+.fade{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:12px 22px;border-radius:18px;font-weight:800;font-size:19px;background:var(--navy);color:#fff;box-shadow:0 4px 0 #141b38}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #141b38}
+.btn.y{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #a87a14}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.sm{min-height:46px;padding:8px 14px;font-size:16px;border-radius:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:22px;color:var(--navy)}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;display:inline-flex;gap:6px;align-items:center;font-size:16px}
+.chip.on{border-color:var(--red);background:#FBE8E6;color:var(--red)}
+.iconbtn{min-width:50px;min-height:50px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:22px;display:grid;place-items:center}
+.panel{background:var(--card);border-radius:24px;padding:22px;border:2px solid var(--line)}
+.muted{color:var(--muted)}
+.kicker{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+.hero{background:linear-gradient(120deg,#24315E,#7A4A2A);color:#FFF8EA;border-radius:26px;padding:24px 26px;margin-bottom:18px}
+.hero h1{font-size:38px}
+.choice{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:8px 0 18px}
+.ch{min-height:96px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px;text-align:left;font-weight:800;font-size:19px}
+.ch small{display:block;font-weight:600;color:var(--muted);font-size:14px}
+.ch.sel{border-color:var(--navy);background:#EEF0F8}
+.ch .e{font-size:30px;display:block}
+/* board */
+.board{display:grid;gap:10px;perspective:1000px}
+.card{position:relative;aspect-ratio:4/3;min-height:96px;cursor:pointer}
+.card .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.card.up .in,.card.done .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 10px}
+.card .b{background:repeating-linear-gradient(45deg,#24315E 0 12px,#2C3A6E 12px 24px);border:3px solid #1A2448;color:#E0A526;font-size:34px}
+.card .f{transform:rotateY(180deg);border:3px solid var(--line);flex-direction:column;gap:4px;font-weight:800}
+.card .f.A{background:#FFF8E6;border-color:#E0C98F}
+.card .f.B{background:#FFFFFF}
+.card .f .e{font-size:26px;line-height:1}
+.card .f .t{font-size:17px;line-height:1.2}
+.card .f .t.s{font-size:15px}
+.card .f .t.xs{font-size:13.5px;font-weight:700}
+.card.done .f{border-color:var(--good);background:var(--goodbg)}
+.card.bad .f{border-color:var(--bad);animation:shake .35s}
+@keyframes shake{0%,100%{transform:rotateY(180deg)}25%{transform:rotateY(180deg) translateX(-5px)}75%{transform:rotateY(180deg) translateX(5px)}}
+.info{background:#EEF0F8;border-radius:18px;padding:12px 16px;margin-top:14px;min-height:58px;font-size:17px;animation:fade .3s ease}
+.info b{color:var(--navy)}
+.result{text-align:center}
+.medal{font-size:96px;line-height:1;animation:pop .5s ease}
+.stars{color:#E0A526;font-size:44px;letter-spacing:6px}
+.talk{background:#FFF0D2;border-radius:16px;padding:12px 16px;display:flex;gap:10px;font-weight:700;font-size:17px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:12px;height:16px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+input.inp{min-height:52px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font-size:18px;font-family:inherit;font-weight:700;width:100%}
+@media (max-width:700px){.card{min-height:0;aspect-ratio:1/1}.board{gap:8px}.card .f .t{font-size:14px}.card .f .t.s{font-size:12.5px}.card .f .t.xs{font-size:11.5px}.card .f .e{font-size:20px}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* Memorice de relación · Independencia de Chile · 6° básico (OA 1, OA 2; habilidades OA a, b) */
+const SETS={
+ per:{n:"Personajes",e:"👤",d:"Une a cada personaje con lo que hizo.",pairs:[
+  ["Bernardo O'Higgins","Director Supremo desde 1817; dirigió a los patriotas en Rancagua","🎖️"],
+  ["José de San Martín","General argentino que organizó el Ejército de los Andes","🐎"],
+  ["José Miguel Carrera","Gobernó desde 1811 e impulsó la imprenta y los primeros símbolos patrios","🏛️"],
+  ["Manuel Rodríguez","Guerrillero que usaba disfraces durante la Reconquista","🎭"],
+  ["Javiera Carrera","Patriota a quien se atribuye haber cosido la primera bandera","🧵"],
+  ["Paula Jaraquemada","Recibió y ayudó al ejército patriota en su hacienda de Paine (1818)","🏡"],
+  ["Camilo Henríquez","Fraile que dirigió la Aurora de Chile, el primer periódico","🖨️"],
+  ["Mateo de Toro y Zambrano","Presidió la Primera Junta Nacional de Gobierno (1810)","📜"],
+  ["Fernando VII","Rey de España que quedó cautivo de Napoleón en 1808","👑"],
+  ["Mariano Osorio","Jefe del ejército realista que venció en Rancagua (1814)","⚔️"]]},
+ fec:{n:"Fechas y hechos",e:"📅",d:"Une cada fecha con lo que ocurrió.",pairs:[
+  ["1776","Independencia de Estados Unidos, un ejemplo para América","🗽"],
+  ["1808","Napoleón invade España y el rey queda cautivo","🇫🇷"],
+  ["18 de septiembre de 1810","Cabildo abierto y Primera Junta Nacional de Gobierno","🏛️"],
+  ["4 de julio de 1811","Se instala el primer Congreso Nacional","🗳️"],
+  ["13 de febrero de 1812","Sale el primer número de la Aurora de Chile","📰"],
+  ["1 y 2 de octubre de 1814","Batalla de Rancagua: derrota patriota","🔥"],
+  ["12 de febrero de 1817","Batalla de Chacabuco: victoria patriota","🐎"],
+  ["12 de febrero de 1818","Proclamación de la Independencia de Chile","🇨🇱"],
+  ["19 de marzo de 1818","Sorpresa de Cancha Rayada: derrota patriota","🌙"],
+  ["5 de abril de 1818","Batalla de Maipú: victoria decisiva","🤝"]]},
+ con:{n:"Conceptos",e:"💡",d:"Une cada concepto con su definición.",pairs:[
+  ["Criollo","Hijo de españoles nacido en América","🧑"],
+  ["Peninsular","Español nacido en la península ibérica","⛵"],
+  ["Patriota","Partidario del autogobierno y luego de la independencia","🚩"],
+  ["Realista","Partidario de mantener la autoridad del rey de España","👑"],
+  ["Cabildo abierto","Reunión de los vecinos principales para decidir asuntos importantes","🏛️"],
+  ["Junta de Gobierno","Gobierno formado por un grupo de personas","👥"],
+  ["Patria Vieja","Período de los primeros gobiernos patriotas (1810–1814)","🌱"],
+  ["Reconquista","Período en que volvió el gobierno del rey (1814–1817)","↩️"],
+  ["Patria Nueva","Período que comenzó tras la victoria de Chacabuco (1817)","🌅"],
+  ["Ilustración","Ideas que defendían la razón, la libertad y la soberanía del pueblo","💡"]]}};
+SETS.mix={n:"Todo mezclado",e:"🎲",d:"Personajes, fechas y conceptos juntos.",pairs:[]};
+const LEVELS=[{n:"Fácil",p:6,cols:4},{n:"Medio",p:8,cols:4},{n:"Difícil",p:10,cols:5}];
+
+/* ============ estado ============ */
+const KEY="memorice_ind_v1";
+let S={best:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const app=document.getElementById("app");
+const $=h=>{app.innerHTML=`<div class="fade">${h}</div>`;window.scrollTo(0,0);};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function confetti(n){const box=document.createElement("div");box.className="confetti";const cols=["#B23A3A","#24315E","#E0A526","#FFFFFF","#1F8A5B"];
+ for(let i=0;i<n;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.4+"s";p.style.animationDuration=(1.3+Math.random())+"s";box.appendChild(p);}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),2800);}
+
+/* ============ inicio ============ */
+let CFG={set:"per",lv:0,duel:false,teams:["Equipo 1","Equipo 2"]};
+function home(){
+  $(`<div class="top"><div class="brand">🇨🇱 Memorice de la Independencia</div><span class="chip">6° básico</span></div>
+   <div class="hero"><div class="kicker" style="opacity:.8">Juego de memoria y relación</div><h1>Encuentra las parejas</h1>
+    <p style="opacity:.9">Da vuelta dos cartas. Si se relacionan (un personaje y lo que hizo, una fecha y su hecho, un concepto y su definición), ¡son pareja!</p></div>
+   <div class="panel">
+    <h3 style="font-size:22px">1. Elige el tema</h3>
+    <div class="choice">${Object.entries(SETS).map(([k,s])=>`<button class="ch ${CFG.set===k?"sel":""}" onclick="CFG.set='${k}';home()"><span class="e">${s.e}</span>${s.n}<small>${s.d}</small></button>`).join("")}</div>
+    <h3 style="font-size:22px">2. Elige la dificultad</h3>
+    <div class="choice">${LEVELS.map((l,i)=>{const b=S.best[CFG.set+i];return `<button class="ch ${CFG.lv===i?"sel":""}" onclick="CFG.lv=${i};home()">${l.n}<small>${l.p} parejas · ${l.p*2} cartas${b?` · récord ${b} pts`:""}</small></button>`;}).join("")}</div>
+    <h3 style="font-size:22px">3. ¿Cómo juegan?</h3>
+    <div class="choice">
+     <button class="ch ${!CFG.duel?"sel":""}" onclick="CFG.duel=false;home()"><span class="e">👥</span>En pareja, juntos<small>Colaboran para encontrar todas las parejas con pocos errores.</small></button>
+     <button class="ch ${CFG.duel?"sel":""}" onclick="CFG.duel=true;home()"><span class="e">⚔️</span>Duelo por turnos<small>Dos equipos se turnan. Si aciertan, siguen jugando.</small></button>
+    </div>
+    ${CFG.duel?`<div class="row" style="margin-bottom:16px"><input class="inp" style="flex:1" id="t0" maxlength="16" value="${esc(CFG.teams[0])}"><input class="inp" style="flex:1" id="t1" maxlength="16" value="${esc(CFG.teams[1])}"></div>`:""}
+    <button class="btn y" onclick="startGame()">¡A jugar! ▸</button>
+   </div>`);
+}
+
+/* ============ juego ============ */
+let M=null,lock=false;
+function startGame(){
+  const t0=document.getElementById("t0"),t1=document.getElementById("t1");if(CFG.duel&&t0&&t1){CFG.teams=[t0.value.trim()||"Equipo 1",t1.value.trim()||"Equipo 2"];}
+  const L=LEVELS[CFG.lv];
+  let pool=CFG.set==="mix"?["per","fec","con"].flatMap(k=>SETS[k].pairs.map(p=>p.concat(k))):SETS[CFG.set].pairs.map(p=>p.concat(CFG.set));
+  const chosen=shuffle(pool).slice(0,L.p);
+  const cards=shuffle(chosen.flatMap((p,i)=>[{id:i,side:"A",t:p[0],e:p[2],k:p[3]},{id:i,side:"B",t:p[1],e:"",k:p[3]}]));
+  M={L,pairs:chosen,cards,open:[],found:0,moves:0,err:0,t0:Date.now(),turn:0,sc:[0,0],last:null};
+  lock=false;draw();
+}
+function sz(t){return t.length>58?"xs":t.length>34?"s":"";}
+function draw(){
+  const L=M.L,cols=window.innerWidth<520?3:window.innerWidth<820?4:L.cols;
+  $(`<div class="top"><div class="row"><button class="iconbtn" onclick="home()" aria-label="Volver">←</button><div class="brand">${SETS[CFG.set].e} ${SETS[CFG.set].n} · ${L.n}</div></div>
+    <div class="row" id="hud"></div></div>
+   <div class="board" style="grid-template-columns:repeat(${cols},1fr)">${M.cards.map((c,i)=>`<div class="card" id="c${i}" onclick="flip(${i})" role="button" aria-label="Carta">
+     <div class="in"><div class="b">★</div><div class="f ${c.side}">${c.e?`<span class="e">${c.e}</span>`:""}<span class="t ${sz(c.t)}">${esc(c.t)}</span></div></div></div>`).join("")}</div>
+   <div class="info" id="info">${CFG.duel?`Turno de <b>${esc(CFG.teams[0])}</b>. Da vuelta dos cartas.`:"Da vuelta dos cartas. Las cartas color crema son personajes, fechas o conceptos; las blancas, lo que corresponde a cada una."}</div>`);
+  hud();
+}
+function hud(){
+  const h=document.getElementById("hud");if(!h)return;
+  h.innerHTML=CFG.duel?CFG.teams.map((t,i)=>`<span class="chip ${M.turn===i?"on":""}">${i===M.turn?"▶ ":""}${esc(t)}: ${M.sc[i]}</span>`).join("")
+   :`<span class="chip">✅ ${M.found}/${M.L.p}</span><span class="chip">❌ ${M.err} errores</span>`;
+}
+function flip(i){
+  if(lock)return;const el=document.getElementById("c"+i),c=M.cards[i];
+  if(el.classList.contains("up")||el.classList.contains("done"))return;
+  el.classList.add("up");M.open.push(i);
+  if(M.open.length<2)return;
+  M.moves++;lock=true;const [a,b]=M.open,A=M.cards[a],B=M.cards[b];
+  if(A.id===B.id&&A.side!==B.side){
+    setTimeout(()=>{[a,b].forEach(x=>{const e=document.getElementById("c"+x);e.classList.remove("up");e.classList.add("done");});
+      M.found++;if(CFG.duel)M.sc[M.turn]++;M.open=[];lock=false;
+      const p=M.pairs[A.id];
+      document.getElementById("info").innerHTML=`✔ <b>${esc(p[0])}</b> → ${esc(p[1])}${CFG.duel?` · <b>${esc(CFG.teams[M.turn])}</b> sigue jugando.`:""}`;
+      hud();confetti(10);
+      if(M.found===M.L.p)setTimeout(end,900);},450);
+  }else{
+    M.err++;
+    setTimeout(()=>{[a,b].forEach(x=>document.getElementById("c"+x).classList.add("bad"));},350);
+    setTimeout(()=>{[a,b].forEach(x=>{const e=document.getElementById("c"+x);e.classList.remove("up","bad");});M.open=[];lock=false;
+      if(CFG.duel){M.turn=1-M.turn;document.getElementById("info").innerHTML=`No son pareja. Turno de <b>${esc(CFG.teams[M.turn])}</b>.`;}
+      else document.getElementById("info").innerHTML=A.side===B.side?"No son pareja: las dos cartas son del mismo tipo. Busca una crema y una blanca.":"No son pareja. ¡Recuerda dónde estaban!";
+      hud();},1400);
+  }
+}
+function end(){
+  const secs=Math.round((Date.now()-M.t0)/1000),mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,"0");
+  const p=M.L.p,pts=Math.max(0,p*10-M.err*2),st=M.err<=Math.ceil(p*.5)?3:M.err<=p*1.5?2:1;
+  const k=CFG.set+CFG.lv,rec=!CFG.duel&&pts>(S.best[k]||0);if(rec){S.best[k]=pts;save();}
+  let head;
+  if(CFG.duel){const [a,b]=M.sc;head=a===b?`<h1 style="font-size:36px">¡Empate!</h1>`:`<h1 style="font-size:36px">¡Ganó ${esc(CFG.teams[a>b?0:1])}!</h1>`;
+    head+=`<p style="font-size:24px;margin:8px 0">${esc(CFG.teams[0])}: <b>${a}</b> parejas · ${esc(CFG.teams[1])}: <b>${b}</b> parejas</p>`;}
+  else head=`<div class="stars">${"★".repeat(st)+"☆".repeat(3-st)}</div><h1 style="font-size:36px">¡Encontraron las ${p} parejas!</h1>
+    <p style="font-size:26px;font-weight:800;margin:6px 0">⭐ ${pts} puntos${rec?" · ¡Nuevo récord!":""}</p>
+    <p class="muted">${M.err} errores · ${mm}:${ss} minutos · 10 puntos por pareja, menos 2 por cada error</p>`;
+  $(`<div class="panel result" style="max-width:820px;margin:2vh auto 0"><div class="medal">🏅</div>${head}
+   <div style="text-align:left;margin:18px 0"><h3 style="font-size:22px;margin-bottom:8px">Repasemos las parejas</h3>
+    <ul style="padding-left:22px">${M.pairs.map(p=>`<li style="margin-bottom:4px"><b>${esc(p[0])}:</b> ${esc(p[1])}</li>`).join("")}</ul></div>
+   <div class="talk" style="text-align:left;margin-bottom:16px"><span>🗣️</span><span>Para conversar: elijan una pareja y expliquen por qué fue importante para la Independencia de Chile.</span></div>
+   <div class="row" style="justify-content:center"><button class="btn ghost" onclick="startGame()">↻ Otra vez</button>
+    ${CFG.lv<2?`<button class="btn y" onclick="CFG.lv++;startGame()">Subir dificultad ▸</button>`:""}<button class="btn ghost" onclick="home()">Cambiar tema</button></div></div>`);
+  confetti(70);
+}
+home();
+</script>
+</body>
+</html>
