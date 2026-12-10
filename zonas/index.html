@@ -193,9 +193,18 @@ const TRAVEL=[
 
 /* ============ ESTADO ============ */
 const KEY="zonas_v1";
-let S={seen:[],lv:{},travel:null};
+let S={seen:[],lv:{},travel:null,best:{},team:""};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+if(!S.best)S.best={};
+/* Puntaje: Explorar 5 por zona (25) · Clasifica 10/5/2 por tarjeta (3 × 100) · ¿Dónde estoy? 30/20/10 por viajero (210) */
+const MAX={exp:25,c0:100,c1:100,c2:100,travel:210};
+const MAXT=Object.values(MAX).reduce((a,b)=>a+b,0);
+const total=()=>Object.keys(MAX).reduce((t,k)=>t+(S.best[k]||0),0);
+const RANKS=[[0,"🥾 Explorador novato"],[150,"🎒 Explorador aventurero"],[300,"🧭 Explorador experto"],[450,"🏆 Gran explorador de Chile"]];
+const rankOf=p=>RANKS.filter(r=>p>=r[0]).pop()[1];
+function setBest(k,v){if(v>(S.best[k]||0)){S.best[k]=v;save();return true;}return false;}
+const scoreChip=()=>`<span class="chip" title="Puntaje total">🏅 ${total()} pts</span>`;
 const app=document.getElementById("app");
 const $=h=>{app.innerHTML=`<div class="fade">${h}</div>`;window.scrollTo(0,0);};
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
@@ -212,30 +221,42 @@ const topBar=(title,extra="")=>`<div class="top"><div class="row"><button class=
 const stage=side=>`<div class="stage"><div class="mapbox">${mapSVG()}</div><div class="side" id="side">${side}</div></div>`;
 
 /* ============ INICIO ============ */
+function resetScore(){
+  const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;background:rgba(27,34,64,.55);display:grid;place-items:center;padding:20px;z-index:40";
+  m.innerHTML=`<div class="panel" style="max-width:440px"><h2 style="font-size:26px">¿Borrar el puntaje?</h2><p class="muted" style="margin:8px 0 16px">Úsalo cuando la tablet pase a otro equipo.</p>
+   <div class="row"><button class="btn ghost" id="no">Cancelar</button><button class="btn" id="ok">Borrar</button></div></div>`;
+  document.body.appendChild(m);m.querySelector("#no").onclick=()=>m.remove();
+  m.querySelector("#ok").onclick=()=>{S={seen:[],lv:{},travel:null,best:{},team:""};save();m.remove();home();};
+}
 function home(){
   onZone=()=>{};
   const t=S.travel;
   $(`<div class="top"><div class="brand"><div class="b">🧭</div>Explorador de Chile</div></div>
-   <div class="hero"><div><h1>Las zonas naturales de Chile</h1><p>Explora el mapa, clasifica paisajes y descubre dónde están los viajeros.</p></div><div class="ic" style="font-size:70px">🗺️</div></div>
+   <div class="hero"><div><h1>Las zonas naturales de Chile</h1><p>Explora el mapa, clasifica paisajes y descubre dónde están los viajeros.</p></div>
+    <div style="text-align:right"><div style="font-family:'Baloo 2',system-ui,sans-serif;font-size:48px;font-weight:800;line-height:1;color:#FFC93C">${total()}<span style="font-size:22px;color:#C9D0EE"> / ${MAXT}</span></div><div style="font-weight:800">${rankOf(total())}</div></div></div>
+   <div class="panel" style="margin-bottom:16px;padding:16px 20px"><div class="row" style="justify-content:space-between">
+    <div class="row"><b>👥 Equipo:</b><input id="team" maxlength="24" placeholder="Escriban su nombre de equipo" value="${(S.team||"").replace(/"/g,"&quot;")}" oninput="S.team=this.value;save()" style="min-height:52px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font-size:19px;font-family:inherit;font-weight:700;min-width:260px"></div>
+    <button class="btn ghost sm" onclick="resetScore()">↺ Nuevo equipo (borrar puntaje)</button></div>
+    <p class="muted" style="font-size:15px;margin-top:8px">Puntaje: Explorar 5 por zona · Clasifica 10 al primer intento, 5 al segundo o con pista, 2 después · ¿Dónde estoy? 30, 20 o 10 según las pistas usadas. Cuenta el mejor resultado de cada modo.</p></div>
    <div class="modes">
     <button class="mode" onclick="explore()"><span class="ic">🔍</span><h3>1. Explorar</h3><p class="muted">Toca cada zona del mapa y descubre su clima, relieve, flora, fauna y actividades.</p>
-      <span class="chip" style="margin-top:auto">${S.seen.length}/5 zonas exploradas</span></button>
+      <span class="chip" style="margin-top:auto">${S.seen.length}/5 zonas · ${S.best.exp||0}/25 pts</span></button>
     ${LEVELS.map((L,i)=>`<button class="mode" onclick="classify(${i})"><span class="ic">${L.e}</span><h3>2.${i+1} Clasifica: ${L.n}</h3><p class="muted">Lee la tarjeta y toca en el mapa la zona correcta.</p>
-      <span class="stars" style="margin-top:auto">${starStr(S.lv[i]||0)}</span></button>`).join("")}
+      <span class="row" style="margin-top:auto;justify-content:space-between"><span class="stars">${starStr(S.lv[i]||0)}</span><span class="chip">${S.best["c"+i]||0}/100 pts</span></span></button>`).join("")}
     <button class="mode" onclick="travel()"><span class="ic">🧳</span><h3>3. ¿Dónde estoy?</h3><p class="muted">Lee las pistas de cada viajero y adivina en qué zona está. ¡Menos pistas, más puntos!</p>
-      <span class="chip" style="margin-top:auto">${t!==null&&t!==undefined?`Récord: ${t}/21 puntos`:"Sin jugar aún"}</span></button>
+      <span class="chip" style="margin-top:auto">${S.best.travel?`Récord: ${S.best.travel}/210 pts`:"Sin jugar aún"}</span></button>
    </div>
    <div class="talk" style="margin-top:20px"><span>👥</span><span>Si juegan en pareja: antes de tocar el mapa, conversen y pónganse de acuerdo. ¿Por qué creen que es esa zona?</span></div>`);
 }
 
 /* ============ 1. EXPLORAR ============ */
 function explore(){
-  $(topBar("🔍 Explorar",`<span class="chip" id="seen">${S.seen.length}/5 exploradas</span>`)+stage(`<div class="panel"><h2 style="font-size:30px">Toca una zona del mapa</h2>
+  $(topBar("🔍 Explorar",`<span class="chip" id="seen">${S.seen.length}/5 exploradas</span>${scoreChip()}`)+stage(`<div class="panel"><h2 style="font-size:30px">Toca una zona del mapa</h2>
    <p class="muted" style="margin-top:6px">Chile se divide en cinco zonas naturales según su clima, relieve, vegetación y la forma en que viven las personas.</p>
    <div class="talk" style="margin-top:14px"><span>🧭</span><span>Empieza por el norte y baja hasta el sur. ¿Qué va cambiando?</span></div></div>`));
   onZone=id=>{
     clearZones();ZONES.forEach(z=>zoneClass(z.id,z.id===id?"sel":"dim"));
-    if(!S.seen.includes(id)){S.seen.push(id);save();}
+    if(!S.seen.includes(id)){S.seen.push(id);setBest("exp",S.seen.length*5);save();}
     document.getElementById("seen").textContent=S.seen.length+"/5 exploradas";
     const z=ZN(id),I=INFO[id];
     document.getElementById("side").innerHTML=`<div class="qcard" style="border-top:10px solid ${z.c}">
@@ -249,14 +270,14 @@ function explore(){
 /* ============ 2. CLASIFICA ============ */
 let C=null;
 function classify(lv){
-  C={lv,items:shuffle(LEVELS[lv].items),i:0,ok:0,tries:0,hint:false,done:false};
+  C={lv,items:shuffle(LEVELS[lv].items),i:0,ok:0,pts:0,tries:0,hint:false,done:false};
   next();
 }
 function next(){
   const L=LEVELS[C.lv];
   if(C.i>=C.items.length) return classifyEnd();
   const it=C.items[C.i];C.tries=0;C.hint=false;C.done=false;
-  $(topBar(`${L.e} ${L.n}`,`<div class="prog"><i style="width:${C.i/C.items.length*100}%"></i></div><span class="chip">${C.i+1}/${C.items.length}</span>`)+stage(`
+  $(topBar(`${L.e} ${L.n}`,`<div class="prog"><i style="width:${C.i/C.items.length*100}%"></i></div><span class="chip">${C.i+1}/${C.items.length}</span><span class="chip">⭐ ${C.pts} pts</span>`)+stage(`
    <div class="qcard"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div class="big">${it.e}</div>${sayBtn(it.t)}</div>
      <div class="text">${it.t}</div><p class="muted" style="margin-top:8px">¿En qué zona natural está? Tócala en el mapa.</p></div>
    <div id="hintw"><button class="btn ghost sm" onclick="classHint()">💡 Pista: dejar solo 2 zonas</button></div>
@@ -272,10 +293,10 @@ function classHint(){
 function classAnswer(id){
   if(C.done)return;const it=C.items[C.i];
   if(id===it.z){
-    C.done=true;if(C.tries===0&&!C.hint)C.ok++;
+    C.done=true;if(C.tries===0&&!C.hint)C.ok++;let gp=C.tries===0?10:C.tries===1?5:2;if(C.hint)gp=Math.min(gp,5);C.pts+=gp;
     clearZones();zoneClass(id,"ok");ZONES.forEach(z=>{if(z.id!==id)zoneClass(z.id,"dim");});
     document.getElementById("hintw").innerHTML="";
-    document.getElementById("fb").innerHTML=`<div class="fb good"><h3>✔ ¡${ZN(id).n}!</h3><p>${it.x}</p></div>
+    document.getElementById("fb").innerHTML=`<div class="fb good"><h3>✔ ¡${ZN(id).n}! +${gp} puntos</h3><p>${it.x}</p></div>
       <button class="btn y full" style="margin-top:12px" onclick="C.i++;next()">${C.i+1>=C.items.length?"Ver resultado ▸":"Siguiente ▸"}</button>`;
     confetti(14);
   }else{
@@ -287,11 +308,14 @@ function classifyEnd(){
   onZone=()=>{};
   const n=C.items.length,st=C.ok>=9?3:C.ok>=7?2:1;
   if(st>(S.lv[C.lv]||0)){S.lv[C.lv]=st;save();}
+  const rec=setBest("c"+C.lv,C.pts);
   const nx=C.lv+1<LEVELS.length?C.lv+1:null;
   $(`<div class="panel result" style="max-width:720px;margin:4vh auto 0"><div class="medal">${LEVELS[C.lv].e}</div>
     <div class="stars" style="font-size:46px">${starStr(st)}</div>
     <h1 style="font-size:36px">${st===3?"¡Excelente, explorador!":st===2?"¡Muy bien!":"¡Buen intento!"}</h1>
-    <p style="font-size:22px;margin:6px 0">${C.ok} de ${n} correctas al primer intento</p>
+    <p style="font-size:30px;font-weight:800;margin:6px 0">⭐ ${C.pts} de 100 puntos${rec?" · ¡Nuevo récord!":""}</p>
+    <p style="font-size:19px">${C.ok} de ${n} correctas al primer intento</p>
+    <p class="chip" style="margin:10px 0">${S.team?"👥 "+S.team.replace(/</g,"&lt;")+" · ":""}🏅 Total: ${total()} / ${MAXT} · ${rankOf(total())}</p>
     <p class="muted">${st<3?"Vuelve a intentarlo para conseguir las 3 estrellas.":"¡Lo dominas!"}</p>
     <div class="talk" style="text-align:left;margin:18px 0"><span>🗣️</span><span>Para conversar: ¿qué tarjeta les costó más? ¿Qué pista del clima o del paisaje les ayudó a decidir?</span></div>
     <div class="row" style="justify-content:center"><button class="btn ghost" onclick="classify(${C.lv})">↻ Repetir</button>
@@ -315,15 +339,15 @@ function trip(){
 function renderClues(){
   const v=T.list[T.i];
   document.getElementById("clues").innerHTML=v.cl.map((c,j)=>j<T.k?`<div class="clue">🔎 Pista ${j+1}: ${c}</div>`:`<div class="clue locked">🔒 Pista ${j+1}</div>`).join("");
-  document.getElementById("tctl").innerHTML=T.done?"":`<div class="row"><span class="chip">Si aciertas ahora: ${4-T.k} punto${4-T.k>1?"s":""}</span>
+  document.getElementById("tctl").innerHTML=T.done?"":`<div class="row"><span class="chip">Si aciertas ahora: ${(4-T.k)*10} puntos</span>
     ${T.k<3?`<button class="btn ghost sm" onclick="T.k++;renderClues()">Ver otra pista</button>`:""}</div><p class="muted" style="margin-top:6px">Toca en el mapa la zona donde crees que está.</p>`;
 }
 function travelAnswer(id){
   if(T.done)return;const v=T.list[T.i];
   if(id===v.z){
-    T.done=true;const p=4-T.k;T.pts+=p;T.k=3;renderClues();
+    T.done=true;const p=(4-T.k)*10;T.pts+=p;T.k=3;renderClues();
     clearZones();zoneClass(id,"ok");ZONES.forEach(z=>{if(z.id!==id)zoneClass(z.id,"dim");});
-    document.getElementById("fb").innerHTML=`<div class="fb good"><h3>✔ ¡Lo encontraste! +${p} punto${p>1?"s":""}</h3><p>${v.x}</p></div>
+    document.getElementById("fb").innerHTML=`<div class="fb good"><h3>✔ ¡Lo encontraste! +${p} puntos</h3><p>${v.x}</p></div>
       <button class="btn y full" style="margin-top:12px" onclick="T.i++;trip()">${T.i+1>=T.list.length?"Ver resultado ▸":"Siguiente viajero ▸"}</button>`;
     confetti(14);
   }else{
@@ -340,11 +364,12 @@ function travelAnswer(id){
 }
 function travelEnd(){
   onZone=()=>{};
-  const max=T.list.length*3;
-  if(S.travel===null||S.travel===undefined||T.pts>S.travel){S.travel=T.pts;save();}
+  const max=T.list.length*30;
+  const rec=setBest("travel",T.pts);
   $(`<div class="panel result" style="max-width:720px;margin:4vh auto 0"><div class="medal">🧳</div>
-    <h1 style="font-size:36px">¡Viaje terminado!</h1><p style="font-size:24px;margin:8px 0">${T.pts} de ${max} puntos</p>
-    <p class="muted">${T.pts>=max-3?"¡Eres un gran explorador de Chile!":"Vuelve a jugar e intenta adivinar con menos pistas."}</p>
+    <h1 style="font-size:36px">¡Viaje terminado!</h1><p style="font-size:24px;margin:8px 0">⭐ ${T.pts} de ${max} puntos${rec?" · ¡Nuevo récord!":""}</p>
+    <p class="chip" style="margin:6px 0">${S.team?"👥 "+S.team.replace(/</g,"&lt;")+" · ":""}🏅 Total: ${total()} / ${MAXT} · ${rankOf(total())}</p>
+    <p class="muted">${T.pts>=max-30?"¡Eres un gran explorador de Chile!":"Vuelve a jugar e intenta adivinar con menos pistas."}</p>
     <div class="talk" style="text-align:left;margin:18px 0"><span>🗣️</span><span>Para conversar: ¿qué pista les sirvió más para adivinar: el clima, el paisaje o las actividades de las personas? ¿Por qué?</span></div>
     <div class="row" style="justify-content:center"><button class="btn ghost" onclick="travel()">↻ Jugar otra vez</button><button class="btn y" onclick="home()">Inicio</button></div></div>`);
   confetti(60);
