@@ -4,57 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿Quién soy en la Colonia?</title>
-<meta name="claude:search" content="Juego de aula proyectado para que el profesor lo dirija: una ruleta elige números de lista al azar sin repetir, se revelan pistas de personajes de la sociedad colonial y los equipos adivinan quién es y a qué nivel pertenece. Incluye un marcador de cinco equipos y una pirámide social que se completa ronda a ronda. Estilo azul y dorado, letra grande para proyector.">
+<meta name="claude:search" content="Juego de aula proyectado para que el profesor lo dirija: una ruleta elige números de lista al azar sin repetir, se revelan pistas de personajes de la sociedad colonial y al revelar aparece una fuente histórica visual del personaje. Una pirámide social se completa ronda a ronda. Estilo azul y dorado, letra grande para proyector.">
 <style>
-  :root{--azul:#0B3A8C;--azul2:#14306b;--oro:#F2C200;--fondo:#F4F6FB;--txt:#14213d;--verde:#2f855a;--rojo:#c62828;--gris:#dfe4ee}
-  *{box-sizing:border-box}
+  :root{--azul:#0B3A8C;--oro:#F2C200;--fondo:#F4F6FB;--txt:#14213d;--verde:#2f855a;--gris:#dfe4ee}
+  *{box-sizing:border-box;min-width:0}
   html,body{margin:0;height:100%}
   body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--txt);font-size:22px}
   header{display:flex;align-items:center;gap:18px;background:var(--azul);color:#fff;padding:10px 24px;border-bottom:6px solid var(--oro)}
   header img{height:64px}
-  header h1{font-size:34px;margin:0;flex:1}
+  header h1{font-size:34px;margin:0}
   header .sub{font-size:18px;opacity:.85}
-  button{font:inherit;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:var(--azul);color:#fff;font-weight:700}
+  button{font:inherit;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:var(--azul);color:#fff;font-weight:700;min-height:48px}
   button.sec{background:#fff;color:var(--azul);border:3px solid var(--azul)}
   button.oro{background:var(--oro);color:var(--azul)}
   button:disabled{opacity:.4;cursor:default}
-  main{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;padding:20px;height:calc(100% - 90px)}
-  .card{background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(11,58,140,.12);padding:18px 22px}
-  .col{display:flex;flex-direction:column;gap:20px;min-height:0}
+  main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding:20px;min-height:calc(100vh - 90px)}
+  .card{background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(11,58,140,.12);padding:16px 22px}
+  .col{display:flex;flex-direction:column;gap:20px}
   h2{margin:0 0 10px;color:var(--azul);font-size:28px}
-  /* ruleta */
-  #ruleta{display:flex;align-items:center;gap:22px}
-  #numero{font-size:96px;font-weight:900;color:var(--azul);min-width:180px;text-align:center;background:var(--fondo);border-radius:16px;line-height:1.2;border:4px solid var(--oro)}
+  #ruleta{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  #numero{font-size:90px;font-weight:900;color:var(--azul);min-width:170px;text-align:center;background:var(--fondo);border-radius:16px;line-height:1.2;border:4px solid var(--oro)}
   #numero.gira{color:#8aa0c8}
   #pasaron{font-size:17px;color:#4a5878;margin-top:8px}
-  /* ronda */
-  #ronda h2 span{color:var(--oro);background:var(--azul);border-radius:8px;padding:2px 12px;margin-right:8px;font-size:22px}
+  #numRonda{color:var(--oro);background:var(--azul);border-radius:8px;padding:2px 12px;margin-right:8px;font-size:22px}
   .pistas{list-style:none;padding:0;margin:6px 0 12px}
   .pistas li{font-size:30px;padding:10px 16px;margin:8px 0;border-radius:12px;background:var(--fondo);border-left:8px solid var(--oro)}
-  .pistas li.oculta{color:transparent;background:repeating-linear-gradient(45deg,#eef1f8,#eef1f8 10px,#e4e9f3 10px,#e4e9f3 20px);border-left-color:var(--gris)}
-  .pistas li.oculta::before{content:"Pista oculta";color:#9aa7c2;font-size:22px}
+  .pistas li.oculta{color:#9aa7c2;font-size:22px;background:repeating-linear-gradient(45deg,#eef1f8,#eef1f8 10px,#e4e9f3 10px,#e4e9f3 20px);border-left-color:var(--gris)}
   #respuesta{font-size:34px;font-weight:800;color:var(--verde);min-height:48px}
+  #bonus{font-size:24px;color:var(--azul);font-weight:600;margin-top:6px}
   .fila{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  /* equipos */
-  table{width:100%;border-collapse:collapse;font-size:22px}
-  th,td{padding:8px 6px;text-align:center;border-bottom:2px solid var(--gris)}
-  th:first-child,td:first-child{text-align:left}
-  td input{font:inherit;width:100%;border:0;background:transparent;font-weight:700;color:var(--azul)}
-  .pt{font-size:34px;font-weight:900;color:var(--azul)}
-  .mini{padding:6px 12px;font-size:18px;border-radius:9px}
-  .mini.on{background:var(--verde)}
+  .regla{font-size:20px;color:#4a5878;margin:0 0 8px}
+  /* fuente */
+  #marco{height:38vh;min-height:260px;display:flex;align-items:center;justify-content:center;background:var(--fondo);border-radius:14px;border:3px dashed #c5cee0;overflow:hidden}
+  #marco img{max-width:100%;max-height:100%;object-fit:contain}
+  #marco .tapa{font-size:110px;font-weight:900;color:#c5cee0}
+  #marco .falla{font-size:20px;color:#4a5878;text-align:center;padding:20px}
+  #pie{font-size:17px;color:#33415e;margin-top:10px;line-height:1.35}
+  #pie a{color:var(--azul)}
   /* pirámide */
-  #piramide{display:flex;flex-direction:column;align-items:center;gap:8px}
-  .nivel{height:62px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:800;font-size:24px;color:#9aa7c2;background:#eef1f8;border:3px dashed #c5cee0;transition:.4s}
+  #piramide{display:flex;flex-direction:column;align-items:center;gap:7px}
+  .nivel{height:52px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:800;font-size:23px;color:#9aa7c2;background:#eef1f8;border:3px dashed #c5cee0;transition:.4s;text-align:center}
   .nivel.lleno{color:#fff;background:var(--azul);border:3px solid var(--azul)}
   .nivel.lleno.ultimo{background:var(--txt);border-color:var(--txt)}
-  .nivel small{font-weight:600;font-size:17px;margin-left:10px;opacity:.9}
-  .leyenda{display:flex;justify-content:space-between;width:100%;font-size:17px;color:#4a5878;margin-top:6px}
+  .nivel small{font-weight:600;font-size:16px;margin-left:10px;opacity:.9}
   .nota{font-size:16px;color:#4a5878;margin-top:8px}
-  #fin{position:fixed;inset:0;background:rgba(11,58,140,.95);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;text-align:center}
+  #fin{position:fixed;inset:0;background:rgba(11,58,140,.96);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:22px;text-align:center;padding:30px}
   #fin h1{font-size:60px;margin:0;color:var(--oro)}
-  #fin ol{font-size:36px;text-align:left}
-  @media (max-width:1100px){main{grid-template-columns:1fr;height:auto}}
+  #fin p{font-size:34px;max-width:1100px;margin:0}
+  @media (max-width:1100px){main{grid-template-columns:minmax(0,1fr)}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -64,45 +62,45 @@
     <h1>¿Quién soy en la Colonia?</h1>
     <div class="sub">Historia, Geografía y Ciencias Sociales · 6° básico · Unidad 0 · Clase 2</div>
   </div>
-  <button class="sec" id="btnNuevo" onclick="reiniciarTodo()" title="Empieza un juego nuevo">Nuevo juego</button>
+  <button class="sec" id="btnNuevo">Nuevo juego</button>
 </header>
 
 <main>
   <div class="col">
     <section class="card">
-      <h2>1. Ruleta: ¿quién pasa adelante?</h2>
+      <h2>1. Ruleta: ¿quién responde?</h2>
       <div id="ruleta">
         <div id="numero">—</div>
         <div style="flex:1">
           <div class="fila">
-            <button id="btnGirar" onclick="girar()">🎲 Girar ruleta</button>
-            <label style="font-size:18px">Estudiantes en la lista: <input id="total" type="number" min="1" max="60" value="45" style="width:70px;font:inherit" onchange="cambiarTotal()"></label>
+            <button id="btnGirar">🎲 Girar ruleta</button>
+            <label style="font-size:18px">Estudiantes en la lista:
+              <input id="total" type="number" min="1" max="60" value="45" style="width:80px;font:inherit;font-size:18px;padding:6px"></label>
           </div>
           <div id="pasaron"></div>
         </div>
       </div>
     </section>
 
-    <section class="card" id="ronda" style="flex:1">
-      <h2><span id="numRonda">Ronda 1/6</span>Escucha las pistas: ¿quién soy?</h2>
+    <section class="card" style="flex:1">
+      <h2><span id="numRonda">Ronda 1/6</span>¿Quién soy?</h2>
+      <p class="regla">Todo el curso escucha y piensa. Responde solo quien salió en la ruleta: el personaje y su lugar en la pirámide.</p>
       <ul class="pistas" id="pistas"></ul>
       <div class="fila">
-        <button id="btnPista" onclick="sigPista()">Mostrar pista</button>
-        <button class="oro" id="btnRevelar" onclick="revelar()">Revelar personaje</button>
-        <button class="sec" id="btnSig" onclick="sigRonda()">Siguiente ronda ▶</button>
+        <button id="btnPista">Mostrar pista</button>
+        <button class="oro" id="btnRevelar">Revelar personaje</button>
+        <button class="sec" id="btnSig">Siguiente ronda ▶</button>
       </div>
       <div id="respuesta" style="margin-top:12px"></div>
+      <div id="bonus"></div>
     </section>
   </div>
 
   <div class="col">
     <section class="card">
-      <h2>2. Marcador de equipos</h2>
-      <table>
-        <thead><tr><th>Equipo</th><th>Personaje</th><th>Nivel</th><th>Puntos</th></tr></thead>
-        <tbody id="equipos"></tbody>
-      </table>
-      <div class="nota">Cada equipo escribe su respuesta y la levanta al mismo tiempo. Marca ✔ a los equipos que acertaron el personaje y el nivel de la pirámide.</div>
+      <h2>2. Fuente histórica</h2>
+      <div id="marco"></div>
+      <div id="pie"></div>
     </section>
 
     <section class="card" style="flex:1">
@@ -115,100 +113,107 @@
 
 <div id="fin">
   <h1>¡Pirámide completa!</h1>
-  <div style="font-size:30px">Resultados</div>
-  <ol id="ranking"></ol>
-  <button class="oro" onclick="document.getElementById('fin').style.display='none'">Volver a la pirámide</button>
+  <p>¿Qué grupos eran libres y cuál no?</p>
+  <p>¿Por qué decimos que la pirámide es un modelo simplificado?</p>
+  <button class="oro" id="btnVolver">Volver a la pirámide</button>
 </div>
 
 <script>
+{
+const FP = n => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(n.replace(/ /g,'_')) + '?width=800';
+const KB = p => ['https://img.kb.dk/ha/manus/POMA/poma550/POMA0'+p+'.jpg','http://img.kb.dk/ha/manus/POMA/poma550/POMA0'+p+'.jpg'];
 const NIVELES = ['Españoles peninsulares','Criollos','Mestizos','Indígenas','Afrodescendientes esclavizados'];
 const PERSONAJES = [
-  {nombre:'Criollo hacendado', nivel:1, pistas:['Tengo muchas tierras, vacas y campos de trigo.','Participo en el cabildo de la ciudad.','Mis padres son españoles, pero yo nací en Chile.']},
-  {nombre:'Mujer afrodescendiente esclavizada', nivel:4, pistas:['Trabajo todo el día en la casa de una familia rica.','Mi familia fue traída a la fuerza desde África.','No soy libre: me pueden vender.']},
-  {nombre:'Comerciante español', nivel:0, pistas:['Llegué en barco después de cruzar el océano.','Vendo telas finas y productos que traigo desde Lima.','Nací en España y puedo ocupar los cargos más altos del reino.']},
-  {nombre:'Indígena encomendado', nivel:3, pistas:['Vivo en un pueblo junto a mi comunidad.','Un español tiene derecho a que trabaje para él o le pague tributo.','Soy indígena y fui entregado en encomienda.']},
-  {nombre:'Mestizo artesano', nivel:2, pistas:['Trabajo con fuego, martillo y yunque en mi taller.','Soy libre, pero no me dejan llegar a los cargos más altos.','Mi padre era español y mi madre indígena.']},
-  {nombre:'Sacerdote', nivel:-1, pistas:['Enseño a leer en la escuela del convento.','Bautizo a los niños y organizo las fiestas religiosas.','Enseño la religión católica.'],
+  {nombre:'Criollo hacendado', nivel:1,
+   pistas:['Tengo muchas tierras, vacas y campos de trigo.','Participo en el cabildo de la ciudad.','Mis padres son españoles, pero yo nací en Chile.'],
+   img:[FP('DON RAMÓN MARTÍNEZ DE LUCO Y CALDERA Y SU HIJO DON JOSÉ FABIÁN 1816.jpg')],
+   pie:'José Gil de Castro, <i>Don Ramón Martínez de Luco y Caldera y su hijo don José Fabián</i>, Santiago, 1816. Óleo. Museo Nacional de Bellas Artes (Chile). Retrato de una familia de la élite criolla.',
+   url:'https://commons.wikimedia.org/wiki/Category:Jos%C3%A9_Gil_de_Castro'},
+  {nombre:'Mujer afrodescendiente esclavizada', nivel:4,
+   pistas:['Trabajo todo el día en la casa de una familia rica.','Mi familia fue traída a la fuerza desde África.','No soy libre: me pueden vender.'],
+   img:KB('717'),
+   pie:'Felipe Guaman Poma de Ayala, <i>Nueva corónica y buen gobierno</i> (Perú, 1615), p. 717: hombre y mujer africanos traídos como esclavos («negros bozales»). Biblioteca Real de Dinamarca.',
+   url:'https://poma.kb.dk/permalink/2006/poma/717/en/image'},
+  {nombre:'Comerciante español', nivel:0,
+   pistas:['Llegué en barco después de cruzar el océano.','Vendo telas finas y productos que traigo desde Lima.','Nací en España y puedo ocupar los cargos más altos del reino.'],
+   img:[FP('Criollos-Españoles Perìodo Colonial en América.jpg')],
+   pie:'Felipe Guaman Poma de Ayala, <i>Nueva corónica y buen gobierno</i> (Perú, 1615): españoles y criollos, el grupo alto de la sociedad del virreinato del Perú, del que dependía Chile. Wikimedia Commons.',
+   url:'https://commons.wikimedia.org/wiki/File:Criollos-Espa%C3%B1oles_Per%C3%ACodo_Colonial_en_Am%C3%A9rica.jpg'},
+  {nombre:'Indígena encomendado', nivel:3,
+   pistas:['Vivo en un pueblo junto a mi comunidad.','Un español tiene derecho a que trabaje para él o le pague tributo.','Soy indígena y fui entregado en encomienda.'],
+   img:[FP('Encomendero en litera Inca.jpg')].concat(KB('568')),
+   pie:'Felipe Guaman Poma de Ayala, <i>Nueva corónica y buen gobierno</i> (Perú, 1615), p. 568: indígenas cargan en andas al encomendero que llega a su pueblo.',
+   url:'https://poma.kb.dk/permalink/2006/poma/568/en/text'},
+  {nombre:'Mestizo artesano', nivel:2,
+   pistas:['Trabajo con fuego, martillo y yunque en mi taller.','Soy libre, pero no me dejan llegar a los cargos más altos.','Mi padre era español y mi madre indígena.'],
+   img:[FP('Mestiso 1770.jpg')],
+   pie:'Cristóbal Lozano y taller (atrib.), <i>Español, india serrana: produce mestizo</i>. Serie de los cuadros de mestizaje del virrey Amat, Perú, 1771–1776. Museo Nacional de Antropología, Madrid.',
+   url:'https://commons.wikimedia.org/wiki/File:Mestiso_1770.jpg'},
+  {nombre:'Sacerdote', nivel:-1,
+   pistas:['Enseño a leer en la escuela del convento.','Bautizo a los niños y organizo las fiestas religiosas.','Enseño la religión católica.'],
+   img:KB('649'),
+   pie:'Felipe Guaman Poma de Ayala, <i>Nueva corónica y buen gobierno</i> (Perú, 1615), p. 649: sacerdotes jesuitas confiesan a un indígena. Biblioteca Real de Dinamarca.',
+   url:'https://poma.kb.dk/permalink/2006/poma/649/en/image',
    extra:'Pregunta bonus: ¿de qué grupo solían venir los sacerdotes? → De españoles y criollos. La Iglesia tenía mucho poder en la sociedad colonial.'},
 ];
-const EQUIPOS0 = ['Fila 1','Fila 2','Fila 3','Fila 4','Fila 5'];
+const $ = id => document.getElementById(id);
+const KEY = 'juegoColonia2';
+let S;
+const nuevo = t => ({total:t, pool:[...Array(t)].map((_,i)=>i+1), pasaron:[], ronda:0, pista:0, revelado:false, llenos:[]});
+const guardar = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const cargar = () => { try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.pool) return s; }catch(e){} return null; };
 
-let S; // estado
-function nuevoEstado(total){
-  return {total, pool:[...Array(total)].map((_,i)=>i+1), pasaron:[], ronda:0, pista:0, revelado:false,
-          llenos:[], equipos:EQUIPOS0.map(n=>({nombre:n, pts:0})), marcas:{}};
+function mostrarImagen(p){
+  const m=$('marco'); m.innerHTML='';
+  const img=new Image(); let i=0;
+  img.alt='Fuente histórica: '+p.nombre;
+  img.onerror=()=>{ i++; if(i<p.img.length) img.src=p.img[i];
+    else m.innerHTML='<div class="falla">No se pudo cargar la imagen (revisa la conexión a internet).<br>Ábrela aquí: <a target="_blank" rel="noopener" href="'+p.url+'">ver fuente</a></div>'; };
+  img.src=p.img[0]; m.appendChild(img);
 }
-function guardar(){ try{ localStorage.setItem('juegoColonia', JSON.stringify(S)); }catch(e){} }
-function cargar(){ try{ const s=JSON.parse(localStorage.getItem('juegoColonia')); if(s&&s.pool) return s; }catch(e){} return null; }
-
+let mostrada=-1;
 function render(){
-  document.getElementById('total').value = S.total;
-  document.getElementById('pasaron').textContent = S.pasaron.length
-    ? `Ya pasaron (${S.pasaron.length}/${S.total}): ${S.pasaron.join(', ')}` : 'Nadie ha pasado todavía.';
-  const p = PERSONAJES[S.ronda];
-  document.getElementById('numRonda').textContent = `Ronda ${S.ronda+1}/${PERSONAJES.length}`;
-  document.getElementById('pistas').innerHTML = p.pistas.map((t,i)=>`<li class="${i<S.pista?'':'oculta'}">${i<S.pista? (i+1)+'. '+t : ''}</li>`).join('');
-  document.getElementById('btnPista').disabled = S.pista>=p.pistas.length || S.revelado;
-  document.getElementById('btnRevelar').disabled = S.revelado;
-  document.getElementById('btnSig').disabled = !S.revelado;
-  document.getElementById('btnSig').textContent = S.ronda===PERSONAJES.length-1 ? 'Ver resultados ▶' : 'Siguiente ronda ▶';
-  document.getElementById('respuesta').innerHTML = S.revelado
-    ? `Soy: ${p.nombre}` + (p.nivel>=0 ? ` → nivel: <u>${NIVELES[p.nivel]}</u>` : `<div style="font-size:24px;color:var(--azul);font-weight:600;margin-top:6px">${p.extra}</div>`) : '';
-  // equipos
-  const m = S.marcas[S.ronda] || {};
-  document.getElementById('equipos').innerHTML = S.equipos.map((e,i)=>`<tr>
-    <td><input value="${e.nombre.replace(/"/g,'&quot;')}" onchange="S.equipos[${i}].nombre=this.value;guardar()"></td>
-    <td><button class="mini sec ${m['p'+i]?'on':''}" style="${m['p'+i]?'background:var(--verde);color:#fff;border-color:var(--verde)':''}" onclick="marcar(${i},'p')">✔ +1</button></td>
-    <td><button class="mini sec" style="${m['n'+i]?'background:var(--verde);color:#fff;border-color:var(--verde)':''}" onclick="marcar(${i},'n')">✔ +1</button></td>
-    <td class="pt">${e.pts}</td></tr>`).join('');
-  // pirámide
-  document.getElementById('piramide').innerHTML = NIVELES.map((n,i)=>{
-    const lleno = S.llenos.includes(i); const w = 40 + i*15;
-    return `<div class="nivel ${lleno?'lleno':''} ${i===4?'ultimo':''}" style="width:${w}%">${lleno? n : '?'}${lleno? `<small>${i===4?'no libres':'libres'}</small>`:''}</div>`;
-  }).join('');
-}
-function marcar(i,t){
-  S.marcas[S.ronda] = S.marcas[S.ronda] || {};
-  const k=t+i, on=!S.marcas[S.ronda][k];
-  S.marcas[S.ronda][k]=on; S.equipos[i].pts += on?1:-1; guardar(); render();
-}
-function sigPista(){ S.pista++; guardar(); render(); }
-function revelar(){
-  const p=PERSONAJES[S.ronda]; S.revelado=true; S.pista=p.pistas.length;
-  if(p.nivel>=0 && !S.llenos.includes(p.nivel)) S.llenos.push(p.nivel);
-  guardar(); render();
-}
-function sigRonda(){
-  if(S.ronda===PERSONAJES.length-1){ mostrarFin(); return; }
-  S.ronda++; S.pista=0; S.revelado=false; guardar(); render();
-}
-function mostrarFin(){
-  const orden=[...S.equipos].sort((a,b)=>b.pts-a.pts);
-  document.getElementById('ranking').innerHTML = orden.map(e=>`<li>${e.nombre}: ${e.pts} puntos</li>`).join('');
-  document.getElementById('fin').style.display='flex';
+  $('total').value=S.total;
+  $('pasaron').textContent = S.pasaron.length ? `Ya pasaron (${S.pasaron.length}/${S.total}): ${S.pasaron.join(', ')}` : 'Nadie ha pasado todavía.';
+  const p=PERSONAJES[S.ronda];
+  $('numRonda').textContent=`Ronda ${S.ronda+1}/${PERSONAJES.length}`;
+  $('pistas').innerHTML=p.pistas.map((t,i)=> i<S.pista ? `<li>${i+1}. ${t}</li>` : `<li class="oculta">Pista ${i+1} oculta</li>`).join('');
+  $('btnPista').disabled = S.pista>=p.pistas.length || S.revelado;
+  $('btnRevelar').disabled = S.revelado;
+  $('btnSig').disabled = !S.revelado;
+  $('btnSig').textContent = S.ronda===PERSONAJES.length-1 ? 'Terminar ▶' : 'Siguiente ronda ▶';
+  $('respuesta').innerHTML = S.revelado ? `Soy: ${p.nombre}` + (p.nivel>=0 ? ` → <u>${NIVELES[p.nivel]}</u>` : '') : '';
+  $('bonus').textContent = S.revelado && p.extra ? p.extra : '';
+  if(S.revelado){ if(mostrada!==S.ronda){ mostrarImagen(p); mostrada=S.ronda; } $('pie').innerHTML=p.pie+' <a target="_blank" rel="noopener" href="'+p.url+'">Ver fuente</a>'; }
+  else { mostrada=-1; $('marco').innerHTML='<div class="tapa">?</div>'; $('pie').textContent='La imagen aparece al revelar el personaje.'; }
+  $('piramide').innerHTML = NIVELES.map((n,i)=>{ const ll=S.llenos.includes(i);
+    return `<div class="nivel ${ll?'lleno':''} ${i===4?'ultimo':''}" style="width:${40+i*15}%">${ll?n:'?'}${ll?`<small>${i===4?'no libres':'libres'}</small>`:''}</div>`; }).join('');
 }
 function girar(){
   if(!S.pool.length){ S.pool=[...Array(S.total)].map((_,i)=>i+1); S.pasaron=[]; }
-  const el=document.getElementById('numero'), btn=document.getElementById('btnGirar');
-  btn.disabled=true; el.classList.add('gira'); let n=0;
-  const t=setInterval(()=>{ el.textContent=S.pool[Math.floor(Math.random()*S.pool.length)]; if(++n>18){ clearInterval(t);
-    const idx=Math.floor(Math.random()*S.pool.length); const num=S.pool.splice(idx,1)[0]; S.pasaron.push(num);
-    el.textContent=num; el.classList.remove('gira'); btn.disabled=false; guardar(); render(); } }, 70);
+  const el=$('numero'), b=$('btnGirar'); b.disabled=true; el.classList.add('gira'); let n=0;
+  const t=setInterval(()=>{ el.textContent=S.pool[Math.floor(Math.random()*S.pool.length)];
+    if(++n>18){ clearInterval(t); const num=S.pool.splice(Math.floor(Math.random()*S.pool.length),1)[0];
+      S.pasaron.push(num); el.textContent=num; el.classList.remove('gira'); b.disabled=false; guardar(); render(); } },70);
 }
-function cambiarTotal(){
-  const v=Math.max(1,Math.min(60,parseInt(document.getElementById('total').value)||45));
-  S.total=v; S.pool=[...Array(v)].map((_,i)=>i+1).filter(x=>!S.pasaron.includes(x)); guardar(); render();
-}
+$('btnGirar').onclick=girar;
+$('total').onchange=()=>{ const v=Math.max(1,Math.min(60,parseInt($('total').value)||45)); S.total=v;
+  S.pool=[...Array(v)].map((_,i)=>i+1).filter(x=>!S.pasaron.includes(x)); guardar(); render(); };
+$('btnPista').onclick=()=>{ S.pista++; guardar(); render(); };
+$('btnRevelar').onclick=()=>{ const p=PERSONAJES[S.ronda]; S.revelado=true; S.pista=p.pistas.length;
+  if(p.nivel>=0 && !S.llenos.includes(p.nivel)) S.llenos.push(p.nivel); guardar(); render(); };
+$('btnSig').onclick=()=>{ if(S.ronda===PERSONAJES.length-1){ $('fin').style.display='flex'; return; }
+  S.ronda++; S.pista=0; S.revelado=false; guardar(); render(); };
+$('btnVolver').onclick=()=>{ $('fin').style.display='none'; };
 let armado=false;
-function reiniciarTodo(){
-  const b=document.getElementById('btnNuevo');
-  if(!armado){ armado=true; b.textContent='¿Seguro? Clic otra vez'; b.classList.add('oro'); setTimeout(()=>{armado=false;b.textContent='Nuevo juego';b.classList.remove('oro');},4000); return; }
+$('btnNuevo').onclick=()=>{ const b=$('btnNuevo');
+  if(!armado){ armado=true; b.textContent='¿Seguro? Clic otra vez'; b.classList.add('oro');
+    setTimeout(()=>{ armado=false; b.textContent='Nuevo juego'; b.classList.remove('oro'); },4000); return; }
   armado=false; b.textContent='Nuevo juego'; b.classList.remove('oro');
-  S=nuevoEstado(S.total); document.getElementById('numero').textContent='—'; document.getElementById('fin').style.display='none'; guardar(); render();
-}
-
-S = cargar() || nuevoEstado(45);
+  S=nuevo(S.total); $('numero').textContent='—'; $('fin').style.display='none'; guardar(); render(); };
+S = cargar() || nuevo(45);
 render();
+}
 </script>
 </body>
 </html>
