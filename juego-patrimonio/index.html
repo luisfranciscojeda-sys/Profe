@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿Qué patrimonio soy?</title>
-<meta name="claude:search" content="Juego de aula proyectado que dirige el profesor: una ruleta elige números de lista al azar sin repetir; se revelan pistas de once elementos del patrimonio colonial de Chile (iglesias, casas, fuertes, fiestas, juegos, palabras y comidas) con su imagen y fuente, y un tablero que los ordena en patrimonio material e inmaterial.">
+<meta name="claude:search" content="Juego de aula proyectado que dirige el profesor: una ruleta elige números de lista al azar sin repetir; con un banco de cinco patrimonios coloniales a la vista (entre ellos el Fuerte La Planchada de Penco), se revelan pistas para adivinar cuál es, con su imagen, fuente y un tablero de patrimonio material e inmaterial.">
 <style>
   :root{--azul:#0B3A8C;--oro:#F2C200;--fondo:#F4F6FB;--txt:#14213d;--verde:#2f855a;--gris:#dfe4ee}
   *{box-sizing:border-box;min-width:0}
@@ -63,6 +63,16 @@
   #fin p{font-size:34px;max-width:1100px;margin:0}
   @media (max-width:1100px){main{grid-template-columns:minmax(0,1fr)}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* banco */
+  #banco{margin:20px 20px 0;padding:14px 20px}
+  #banco .fichas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .ficha{background:var(--fondo);border:3px solid #c5cee0;border-radius:14px;overflow:hidden;text-align:center;position:relative}
+  .ficha img{display:block;width:100%;height:130px;object-fit:cover;background:#dfe4ee}
+  .ficha b{display:block;font-size:21px;padding:8px 6px 2px;color:var(--azul);line-height:1.15}
+  .ficha small{display:block;font-size:16px;color:#4a5878;padding:0 6px 8px}
+  .ficha.hecha{border-color:var(--verde);opacity:.55}
+  .ficha.hecha::after{content:'✓';position:absolute;top:6px;right:10px;font-size:34px;font-weight:900;color:var(--verde);background:#fff;border-radius:50%;width:46px;height:46px;line-height:46px}
+  @media (max-width:1100px){#banco .fichas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -74,6 +84,11 @@
   </div>
   <button class="sec" id="btnNuevo">Nuevo juego</button>
 </header>
+
+<section class="card" id="banco">
+  <h2>Banco de patrimonios: ¿cuál es cuál?</h2>
+  <div class="fichas" id="fichas"></div>
+</section>
 
 <main>
   <div class="col">
@@ -93,8 +108,8 @@
     </section>
 
     <section class="card" style="flex:1">
-      <h2><span id="numRonda">Ronda 1/11</span>¿Qué patrimonio soy?</h2>
-      <p class="regla">Todo el curso escucha y piensa. Responde solo quien salió en la ruleta: ¿qué patrimonio soy y dónde estoy? Todos completan el cuadro en la guía.</p>
+      <h2><span id="numRonda">Ronda 1/5</span>¿Qué patrimonio soy?</h2>
+      <p class="regla">Todo el curso escucha y piensa. Responde solo quien salió en la ruleta, eligiendo del banco de patrimonios: ¿qué patrimonio soy y dónde estoy? Todos completan el cuadro en la guía.</p>
       <ul class="pistas" id="pistas"></ul>
       <div class="fila">
         <button id="btnPista">Mostrar pista</button>
@@ -137,11 +152,11 @@ const ESPACIOS = ['🏛️ Patrimonio material','🎉 Patrimonio inmaterial'];
 const MC = c => ['https://www.memoriachilena.gob.cl/archivos2/thumb750/'+c+'.jpg','http://www.memoriachilena.gob.cl/archivos2/thumb750/'+c+'.jpg'];
 const C = n => 'https://commons.wikimedia.org/wiki/File:' + n;
 const PERSONAJES = [
-  {nombre:'Iglesia de San Francisco', lugar:'Santiago (Alameda)', esp:0,
-   pistas:['Soy una de las construcciones coloniales más antiguas de Chile.','He resistido muchos terremotos fuertes a lo largo de los siglos.','Estoy en plena Alameda de Santiago y tengo una torre con reloj.'],
-   img:[W('4/4b','231a.JPG',960), W('4/4b','231a.JPG')],
-   pie:'Iglesia de San Francisco, Santiago (consagrada en 1622). Foto: Fjvamicn, CC BY-SA 3.0.', url:C('231a.JPG'),
-   mezcla:'Mezcla: templo de los franciscanos españoles, levantado con piedra, adobe y trabajo de la tierra.'},
+  {nombre:'Fuerte La Planchada', lugar:'Penco, Región del Biobío', esp:0,
+   pistas:['Estoy muy cerca de tu colegio, en el Gran Concepción.','Soy un fuerte colonial de piedra frente a la bahía, construido para defender la ciudad desde el mar.','Estoy en Penco, donde se fundó la primera Concepción en 1550, antes del terremoto de 1751.'],
+   img:[W('1/1d','Atlas_pittoresque_pl_031.jpg',960), W('d/d2','La_Planchada_Penco.JPG',1280)],
+   pie:'Louis Le Breton, <i>Viejo fuerte de Penco</i> (dibujado en 1838). Atlas pittoresque del viaje de Dumont d’Urville, París, 1846 (dominio público).', url:C('Atlas_pittoresque_pl_031.jpg'),
+   mezcla:'Mezcla: defensa española de la primera Concepción, en tierras que antes fueron mapuche.'},
   {nombre:'Casa Colorada', lugar:'Santiago, cerca de la Plaza de Armas', esp:0,
    pistas:['Soy una casa de dos pisos de la época colonial.','Me construyeron en 1769 para Mateo de Toro y Zambrano.','Mi fachada es rojiza y hoy guardo el Museo de Santiago.'],
    img:[W('a/af','Casa_Colorada.jpg',960), W('a/af','Casa_Colorada.jpg',1280)],
@@ -157,36 +172,6 @@ const PERSONAJES = [
    img:[W('1/16','Fiesta_de_La_Tirana.jpg',960), W('1/16','Fiesta_de_La_Tirana.jpg',1280)],
    pie:'Fiesta de La Tirana. Foto: Patricio Antonio Soto Latrille, CC BY-SA 3.0.', url:C('Fiesta_de_La_Tirana.jpg'),
    mezcla:'Mezcla: la fe católica en la Virgen del Carmen con bailes, máscaras y música de raíz andina.'},
-  {nombre:'Fiesta de Cuasimodo', lugar:'Zona central de Chile', esp:1,
-   pistas:['Me celebran el domingo siguiente a Semana Santa.','Huasos a caballo, con pañuelos en la cabeza, recorren los campos.','Acompaño al sacerdote que lleva la comunión a enfermos y ancianos.'],
-   img:[W('3/3d','Fiesta_Cuasimodo.jpg',960), W('3/3d','Fiesta_Cuasimodo.jpg')],
-   pie:'Fiesta de Cuasimodo en El Olivar. Foto: Marco Antonio Correa Flores, CC BY-SA 3.0.', url:C('Fiesta_Cuasimodo.jpg'),
-   mezcla:'Mezcla: un rito católico acompañado por huasos a caballo, figura del campo chileno.'},
-  {nombre:'El palín o chueca', lugar:'Territorio mapuche y gran parte de Chile', esp:1,
-   pistas:['Soy un juego de equipos que se juega en una cancha larga.','Los jugadores usan un bastón curvo y una pequeña bola.','Soy mapuche, pero los españoles me llamaron «chueca».'],
-   img:MC('MC0001999'),
-   pie:'Claudio Gay, <i>Juego de chueca</i> (Araucanos). Atlas de la historia física y política de Chile, París, 1854.', url:'https://www.memoriachilena.gob.cl/602/w3-article-99715.html',
-   mezcla:'Mezcla: juego mapuche que españoles y mestizos también aprendieron a jugar.'},
-  {nombre:'Fuertes de Valdivia', lugar:'Niebla y Corral, Región de Los Ríos', esp:0,
-   pistas:['Somos construcciones militares de piedra frente al mar.','La Corona española nos levantó para proteger una bahía del sur.','Defendíamos la costa de corsarios y piratas; estamos en Niebla y Corral.'],
-   img:[W('1/10','Fuerte_niebla_valdivia_2024_06.jpg',960), W('1/10','Fuerte_niebla_valdivia_2024_06.jpg',1280)],
-   pie:'Fuerte de Niebla (Valdivia). Foto: Charlie danvers, CC BY-SA 4.0.', url:C('Fuerte_niebla_valdivia_2024_06.jpg'),
-   mezcla:'Mezcla: fortificaciones de la Corona española construidas con mano de obra indígena y mestiza.'},
-  {nombre:'Fuerte La Planchada', lugar:'Penco, Región del Biobío', esp:0,
-   pistas:['Estoy muy cerca de tu colegio.','Soy un fuerte colonial de piedra junto a una bahía.','Estoy en la ciudad donde se fundó la primera Concepción, en 1550.'],
-   img:[W('1/1d','Atlas_pittoresque_pl_031.jpg',960), W('d/d2','La_Planchada_Penco.JPG',1280)],
-   pie:'Louis Le Breton, <i>Viejo fuerte de Penco</i> (dibujado en 1838). Atlas pittoresque del viaje de Dumont d’Urville, París, 1846 (dominio público).', url:C('Atlas_pittoresque_pl_031.jpg'),
-   mezcla:'Mezcla: defensa española de la primera Concepción, en tierras que antes fueron mapuche.'},
-  {nombre:'Palabras indígenas en nuestro español', lugar:'En todo Chile, cada día', esp:1,
-   pistas:['Me usas todos los días, aunque no te des cuenta.','Vengo del quechua y del mapudungun.','Ejemplos: guagua, choclo, pilcha y cahuín.'],
-   img:[], palabras:'guagua · choclo<br>pilcha · cahuín',
-   pie:'Guagua y choclo vienen del quechua; pilcha y cahuín, del mapudungun.', url:'https://dle.rae.es/guagua',
-   mezcla:'Mezcla: el español de los colonizadores con palabras quechuas y mapuches.'},
-  {nombre:'Pintura de la escuela cusqueña', lugar:'Cusco (Perú) y templos de los Andes', esp:0,
-   pistas:['Soy una pintura religiosa de la Colonia.','Me pintaron artistas indígenas y mestizos de los Andes.','Junto a santos europeos aparecen flores, frutos y animales americanos.'],
-   img:[W('f/fd','Loyola_y_Coya.jpg'), W('f/fd','Loyola_y_Coya.jpg',640)],
-   pie:'Escuela cusqueña, <i>Martín García de Loyola y Beatriz Clara Coya</i> (detalle), Iglesia de la Compañía, Cusco (dominio público).', url:C('Loyola_y_Coya.jpg'),
-   mezcla:'Mezcla: temas europeos pintados por artistas indígenas y mestizos, con trajes y adornos incas.'},
   {nombre:'El pastel de choclo', lugar:'Cocinas de todo Chile', esp:1,
    pistas:['Soy una comida que se cocina al horno, en greda.','Mi base es un ingrediente americano: el maíz molido.','Por dentro llevo carne, huevo y aceitunas, que llegaron de Europa.'],
    img:[W('4/4b','Pastel_de_Choclo_en_fuente.jpg',960), W('4/4b','Pastel_de_Choclo_en_fuente.jpg')],
@@ -194,7 +179,7 @@ const PERSONAJES = [
    mezcla:'Mezcla: maíz americano con carne, cebolla, huevo y aceitunas llegados de Europa.'},
 ];
 const $ = id => document.getElementById(id);
-const KEY = 'juegoPatrimonio1';
+const KEY = 'juegoPatrimonio2';
 let S;
 const nuevo = t => ({total:t, pool:[...Array(t)].map((_,i)=>i+1), pasaron:[], ronda:0, pista:0, revelado:false, llenos:[]});
 const guardar = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
@@ -224,6 +209,8 @@ function render(){
   $('bonus').innerHTML = S.revelado ? `<div id="mezcla">${p.mezcla}</div>` : '';
   if(S.revelado){ if(mostrada!==S.ronda){ mostrarImagen(p); mostrada=S.ronda; } $('pie').innerHTML=p.pie+' <a target="_blank" rel="noopener" href="'+p.url+'">Ver fuente</a>'; }
   else { mostrada=-1; $('marco').innerHTML='<div class="tapa">?</div>'; $('pie').textContent='La imagen aparece al revelar la respuesta.'; }
+  $('fichas').innerHTML = PERSONAJES.map((q,k)=>({q,k})).sort((a,b)=>a.q.nombre.localeCompare(b.q.nombre,'es')).map(({q,k})=>
+    `<div class="ficha ${S.llenos.includes(k)?'hecha':''}"><img src="${q.img[0]||''}" alt="${q.nombre}" onerror="this.onerror=null;this.src='${q.img[1]||''}'"><b>${q.nombre}</b><small>${q.lugar}</small></div>`).join('');
   $('mapa').innerHTML = ESPACIOS.map((n,i)=>{ const of=PERSONAJES.filter((p,k)=>p.esp===i && S.llenos.includes(k)).map(p=>p.nombre);
     return `<div class="esp ${of.length?'lleno':''}"><b>${n}</b>${of.map(o=>`<span>${o}</span>`).join('')}</div>`; }).join('');
 }
